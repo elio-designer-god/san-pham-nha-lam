@@ -9,10 +9,10 @@
     <meta name="theme-color" id="meta-theme-color" content="#ffffff" />
     <title>Quản lý tài chính cá nhân</title>
 
-    <!-- Font Roboto Mono -->
+    <!-- Font Inter (Shadcn UI Default) + Roboto Mono (Số liệu tài chính) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
 
     <!-- Phosphor Icons (Regular) -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
@@ -25,8 +25,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        mono: ['"Roboto Mono"', 'monospace'],
-                        sans: ['"Roboto Mono"', 'monospace']
+                        sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['"Roboto Mono"', 'ui-monospace', 'monospace']
                     }
                 }
             }
@@ -34,6 +34,67 @@
     </script>
 
     <style>
+        /* ==================== SHADCN UI DESIGN TOKENS (ZINC THEME) ==================== */
+        :root {
+            --background: #fafafa;
+            --surface: #ffffff;
+            --foreground: #09090b;
+            --card: #ffffff;
+            --card-foreground: #09090b;
+            --primary: #18181b;
+            --primary-foreground: #fafafa;
+            --secondary: #f4f4f5;
+            --secondary-foreground: #18181b;
+            --muted: #f4f4f5;
+            --muted-foreground: #71717a;
+            --accent: #f4f4f5;
+            --accent-foreground: #18181b;
+            --destructive: #dc2626;
+            --destructive-foreground: #fafafa;
+            --destructive-soft: rgba(254, 242, 242, 0.85);
+            --destructive-border: #fecaca;
+            --success: #059669;
+            --success-soft: #ecfdf5;
+            --success-border: #a7f3d0;
+            --warning: #d97706;
+            --warning-soft: #fffbeb;
+            --warning-border: #fde68a;
+            --border: #e4e4e7;
+            --input: #e4e4e7;
+            --ring: #18181b;
+            --radius: 0.75rem;
+            --radius-card: 1rem;
+        }
+
+        .dark {
+            --background: #09090b;
+            --surface: #18181b;
+            --foreground: #fafafa;
+            --card: #18181b;
+            --card-foreground: #fafafa;
+            --primary: #fafafa;
+            --primary-foreground: #18181b;
+            --secondary: #27272a;
+            --secondary-foreground: #fafafa;
+            --muted: #27272a;
+            --muted-foreground: #a1a1aa;
+            --accent: #27272a;
+            --accent-foreground: #fafafa;
+            --destructive: #ef4444;
+            --destructive-foreground: #fafafa;
+            --destructive-soft: rgba(127, 29, 29, 0.32);
+            --destructive-border: rgba(153, 27, 27, 0.7);
+            --success: #34d399;
+            --success-soft: rgba(6, 78, 59, 0.42);
+            --success-border: rgba(6, 95, 70, 0.8);
+            --warning: #fbbf24;
+            --warning-soft: rgba(120, 53, 15, 0.42);
+            --warning-border: rgba(146, 64, 14, 0.8);
+            --border: #27272a;
+            --input: #27272a;
+            --ring: #d4d4d8;
+        }
+
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
@@ -48,7 +109,10 @@
             min-height: -webkit-fill-available;
             overflow: hidden;
             overscroll-behavior: none;
-            font-family: 'Roboto Mono', monospace;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--surface);
+            color: var(--foreground);
+            -webkit-font-smoothing: antialiased;
         }
 
         /* Mobile App thuần: tràn khít màn hình thực tế Safari iPhone XS Max */
@@ -60,6 +124,8 @@
             height: 100dvh;
             min-height: -webkit-fill-available;
             max-width: 100vw;
+            background-color: var(--background);
+            color: var(--foreground);
         }
 
         /* Khi mở Preview trên màn hình lớn hơn iPhone: giữ nguyên đúng khung Mobile Safari iPhone XS Max (414x719) */
@@ -90,11 +156,11 @@
         input[type="text"],
         input[type="search"],
         input[type="date"] {
-            font-size: 16px !important;
+            font-size: 16px;
         }
-        /* Riêng ô Search Input: cố định 12px Regular chữ thường */
+        /* Riêng ô Search Input: 14px Regular chuẩn Shadcn Input (không zoom nhờ viewport) */
         input.input-search {
-            font-size: 12px !important;
+            font-size: 14px !important;
             line-height: 1.45 !important;
             font-weight: 400 !important;
             text-transform: none !important;
@@ -124,7 +190,7 @@
             padding-bottom: calc(6rem + env(safe-area-inset-bottom));
         }
 
-        /* Hiệu ứng mượt cho Floating Menu, Bottom Sheet & Toast */
+        /* Hiệu ứng mượt (< 250ms theo Doherty Threshold) */
         @keyframes fabUp {
             from { opacity: 0; transform: translate(-50%, 10px) scale(0.95); }
             to { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -147,282 +213,205 @@
             animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        /* ==================== SHADCN UI TYPOGRAPHY SCALE (12PX UNIFIED) ==================== */
-        /* Heading: 12px Bold All Caps */
+        /* ==================== SHADCN UI TYPOGRAPHY SCALE + UX LAWS ==================== */
+        /* Heading (CardTitle / PageTitle): 16px Semibold, Sentence Case (Law of Prägnanz) */
         .typo-heading {
-            font-size: 12px;
+            font-size: 16px;
             line-height: 1.35;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            text-transform: none;
         }
-        /* Description: 12px Regular (Tối ưu khả năng đọc theo UX Laws & Shadcn CardDescription) */
+        /* Description (CardDescription): 13px Regular, Muted Foreground */
         .typo-desc {
-            font-size: 12px;
+            font-size: 13px;
             line-height: 1.45;
             font-weight: 400;
-            text-transform: none;
             letter-spacing: 0;
+            text-transform: none;
         }
-        /* Body: 12px Regular (Chữ thường tự nhiên) */
+        /* Body: 14px Regular (Shadcn text-sm) */
         .typo-body {
-            font-size: 12px;
+            font-size: 14px;
             line-height: 1.5;
             font-weight: 400;
-            text-transform: none;
             letter-spacing: 0;
+            text-transform: none;
         }
-        /* Button: 12px Bold All Caps */
+        /* Button: 14px Medium (Shadcn Button default: text-sm font-medium) */
         .typo-btn {
-            font-size: 12px;
-            line-height: 1.3;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-        /* Badge: 12px Bold All Caps */
-        .typo-badge {
-            font-size: 12px;
+            font-size: 14px;
             line-height: 1.25;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
+            font-weight: 500;
+            letter-spacing: -0.005em;
+            text-transform: none;
         }
-        /* Caption / Meta / Label phụ: 12px Bold All Caps */
+        /* Badge: 11px Semibold (Shadcn Badge: compact, scannable) */
+        .typo-badge {
+            font-size: 11px;
+            line-height: 1.25;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            text-transform: none;
+        }
+        /* Caption / Meta: 12px Regular */
         .typo-caption {
             font-size: 12px;
             line-height: 1.35;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
+            font-weight: 400;
+            letter-spacing: 0;
+            text-transform: none;
         }
+        /* Label / Tabs / Form Label: 12px Medium */
         .typo-label {
             font-size: 12px;
             line-height: 1.3;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
+            font-weight: 500;
+            letter-spacing: 0;
+            text-transform: none;
         }
-        /* Shadcn Display KPI: Giữ điểm nhấn thị giác (Von Restorff Effect) cho số tổng chính */
+        /* Display KPI chính (Von Restorff Effect): 24px Bold Tabular */
         .typo-kpi {
-            font-size: 20px;
+            font-size: 24px;
             line-height: 1.2;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.025em;
+            font-variant-numeric: tabular-nums;
+            text-transform: none;
         }
-        /* Số liệu thẻ phụ & danh sách: 12px Bold All Caps */
+        /* Số liệu hiển thị tính toán: 16px Semibold Tabular */
         .typo-kpi-sm {
-            font-size: 12px;
-            line-height: 1.35;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
+            font-size: 16px;
+            line-height: 1.3;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            font-variant-numeric: tabular-nums;
+            text-transform: none;
         }
 
-        /* ==================== SHADCN UI COMPONENT VARIANTS ==================== */
-        /* Card */
+        /* ==================== SHADCN UI COMPONENT VARIANTS (TOKEN-DRIVEN) ==================== */
+        /* Card (Law of Common Region) */
         .shadcn-card {
-            background-color: #ffffff;
-            border: 1px solid #e4e4e7;
-            border-radius: 1rem;
-            color: #09090b;
-        }
-        .dark .shadcn-card {
-            background-color: #18181b;
-            border-color: #27272a;
-            color: #fafafa;
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            color: var(--card-foreground);
         }
 
         /* Input container */
         .shadcn-input-box {
-            background-color: #ffffff;
-            border: 1px solid #e4e4e7;
-            border-radius: 0.75rem;
+            background-color: var(--card);
+            border: 1px solid var(--input);
+            border-radius: var(--radius);
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        .dark .shadcn-input-box {
-            background-color: #09090b;
-            border-color: #27272a;
-        }
         .shadcn-input-box:focus-within {
-            border-color: #18181b;
-            box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.1);
-        }
-        .dark .shadcn-input-box:focus-within {
-            border-color: #d4d4d8;
-            box-shadow: 0 0 0 2px rgba(212, 212, 216, 0.15);
+            border-color: var(--ring);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 14%, transparent);
         }
 
         /* Button Variants: Default (Primary), Secondary, Outline, Ghost, Destructive */
         .btn-default {
-            background-color: #18181b;
-            color: #fafafa;
-            border: 1px solid #18181b;
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            border: 1px solid var(--primary);
             transition: opacity 0.15s ease, transform 0.12s ease;
         }
-        .dark .btn-default {
-            background-color: #fafafa;
-            color: #18181b;
-            border-color: #fafafa;
-        }
-        .btn-default:active { transform: scale(0.98); opacity: 0.92; }
+        .btn-default:active { transform: scale(0.98); opacity: 0.9; }
 
         .btn-secondary {
-            background-color: #f4f4f5;
-            color: #18181b;
+            background-color: var(--secondary);
+            color: var(--secondary-foreground);
             border: 1px solid transparent;
             transition: background-color 0.15s ease, transform 0.12s ease;
         }
-        .dark .btn-secondary {
-            background-color: #27272a;
-            color: #fafafa;
-        }
-        .btn-secondary:active { transform: scale(0.97); }
+        .btn-secondary:active { transform: scale(0.98); opacity: 0.9; }
 
         .btn-outline {
-            background-color: #ffffff;
-            color: #18181b;
-            border: 1px solid #e4e4e7;
+            background-color: var(--card);
+            color: var(--foreground);
+            border: 1px solid var(--border);
             transition: background-color 0.15s ease, transform 0.12s ease;
         }
-        .dark .btn-outline {
-            background-color: #18181b;
-            color: #fafafa;
-            border-color: #27272a;
-        }
-        .btn-outline:active { background-color: #f4f4f5; transform: scale(0.98); }
-        .dark .btn-outline:active { background-color: #27272a; }
+        .btn-outline:active { background-color: var(--accent); transform: scale(0.98); }
 
         .btn-ghost {
             background-color: transparent;
-            color: #52525b;
+            color: var(--muted-foreground);
             transition: background-color 0.15s ease, color 0.15s ease;
         }
-        .dark .btn-ghost {
-            color: #a1a1aa;
-        }
-        .btn-ghost:active { background-color: #f4f4f5; color: #18181b; }
-        .dark .btn-ghost:active { background-color: #27272a; color: #fafafa; }
+        .btn-ghost:active { background-color: var(--accent); color: var(--accent-foreground); }
 
         .btn-destructive {
-            background-color: #dc2626;
-            color: #fafafa;
-            border: 1px solid #dc2626;
+            background-color: var(--destructive);
+            color: var(--destructive-foreground);
+            border: 1px solid var(--destructive);
             transition: opacity 0.15s ease, transform 0.12s ease;
-        }
-        .dark .btn-destructive {
-            background-color: #b91c1c;
-            border-color: #b91c1c;
         }
         .btn-destructive:active { transform: scale(0.98); opacity: 0.9; }
 
         .btn-destructive-outline {
-            background-color: rgba(254, 242, 242, 0.7);
-            color: #dc2626;
-            border: 1px solid #fecaca;
-            transition: transform 0.12s ease;
+            background-color: var(--destructive-soft);
+            color: var(--destructive);
+            border: 1px solid var(--destructive-border);
+            transition: transform 0.12s ease, opacity 0.15s ease;
         }
-        .dark .btn-destructive-outline {
-            background-color: rgba(69, 10, 10, 0.35);
-            color: #f87171;
-            border-color: rgba(127, 29, 29, 0.7);
-        }
-        .btn-destructive-outline:active { transform: scale(0.98); }
+        .btn-destructive-outline:active { transform: scale(0.98); opacity: 0.9; }
 
         /* Badge Variants: Default, Secondary, Outline, Destructive, Success, Warning */
         .badge-default {
-            background-color: #18181b;
-            color: #fafafa;
+            background-color: var(--primary);
+            color: var(--primary-foreground);
             border: 1px solid transparent;
-        }
-        .dark .badge-default {
-            background-color: #fafafa;
-            color: #18181b;
         }
         .badge-secondary {
-            background-color: #f4f4f5;
-            color: #18181b;
+            background-color: var(--secondary);
+            color: var(--secondary-foreground);
             border: 1px solid transparent;
         }
-        .dark .badge-secondary {
-            background-color: #27272a;
-            color: #fafafa;
-        }
         .badge-outline {
-            background-color: #ffffff;
-            color: #18181b;
-            border: 1px solid #e4e4e7;
-        }
-        .dark .badge-outline {
-            background-color: #18181b;
-            color: #e4e4e7;
-            border-color: #27272a;
+            background-color: var(--card);
+            color: var(--foreground);
+            border: 1px solid var(--border);
         }
         .badge-success {
-            background-color: #ecfdf5;
-            color: #047857;
-            border: 1px solid #a7f3d0;
-        }
-        .dark .badge-success {
-            background-color: rgba(6, 78, 59, 0.45);
-            color: #34d399;
-            border-color: rgba(6, 95, 70, 0.8);
+            background-color: var(--success-soft);
+            color: var(--success);
+            border: 1px solid var(--success-border);
         }
         .badge-destructive {
-            background-color: #fef2f2;
-            color: #be123c;
-            border: 1px solid #fecdd3;
-        }
-        .dark .badge-destructive {
-            background-color: rgba(136, 19, 55, 0.45);
-            color: #fb7185;
-            border-color: rgba(159, 18, 57, 0.8);
+            background-color: var(--destructive-soft);
+            color: var(--destructive);
+            border: 1px solid var(--destructive-border);
         }
         .badge-warning {
-            background-color: #fffbeb;
-            color: #b45309;
-            border: 1px solid #fde68a;
-        }
-        .dark .badge-warning {
-            background-color: rgba(120, 53, 15, 0.45);
-            color: #fbbf24;
-            border-color: rgba(146, 64, 14, 0.8);
+            background-color: var(--warning-soft);
+            color: var(--warning);
+            border: 1px solid var(--warning-border);
         }
 
         /* TabsList & TabsTrigger (Shadcn UI) */
         .shadcn-tabs-list {
-            background-color: #f4f4f5;
-            border: 1px solid #e4e4e7;
+            background-color: var(--muted);
+            border: 1px solid var(--border);
             padding: 3px;
-            border-radius: 0.75rem;
-        }
-        .dark .shadcn-tabs-list {
-            background-color: #27272a;
-            border-color: #3f3f46;
+            border-radius: var(--radius);
         }
         .shadcn-tab-active {
-            background-color: #ffffff;
-            color: #09090b;
+            background-color: var(--card);
+            color: var(--foreground);
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-        }
-        .dark .shadcn-tab-active {
-            background-color: #09090b;
-            color: #fafafa;
         }
         .shadcn-tab-idle {
             background-color: transparent;
-            color: #71717a;
-        }
-        .dark .shadcn-tab-idle {
-            color: #a1a1aa;
+            color: var(--muted-foreground);
         }
         .shadcn-tab-active,
         .shadcn-tab-idle {
             font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
+            font-weight: 500;
+            letter-spacing: 0;
+            text-transform: none;
         }
 
         /* Thanh trượt tỷ lệ % chuẩn Shadcn Slider */
@@ -431,11 +420,8 @@
             appearance: none;
             height: 6px;
             border-radius: 9999px;
-            background: #e4e4e7;
+            background: var(--border);
             outline: none;
-        }
-        .dark input[type="range"].shadcn-slider {
-            background: #27272a;
         }
         input[type="range"].shadcn-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
@@ -443,25 +429,21 @@
             width: 20px;
             height: 20px;
             border-radius: 9999px;
-            background: #18181b;
-            border: 2px solid #ffffff;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            background: var(--primary);
+            border: 2px solid var(--card);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
             cursor: pointer;
-        }
-        .dark input[type="range"].shadcn-slider::-webkit-slider-thumb {
-            background: #fafafa;
-            border: 2px solid #18181b;
         }
     </style>
 </head>
-<body class="bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-50 antialiased selection:bg-zinc-900 selection:text-white">
+<body class="antialiased selection:bg-zinc-900 selection:text-white">
     <!-- Khung Mobile App duy nhất (Ưu tiên Safari iPhone XS Max) -->
-    <div id="app-root" class="app-shell flex flex-col overflow-hidden bg-zinc-50 dark:bg-zinc-950">
+    <div id="app-root" class="app-shell flex flex-col overflow-hidden">
 
-        <!-- Header tối giản: Heading 12 Bold All Caps & Description 12 Regular -->
-        <header class="shrink-0 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 px-4 pb-4 safe-top z-20">
+        <!-- Header chuẩn Shadcn: Heading 16 Semibold & Description 13 Regular -->
+        <header class="shrink-0 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 px-4 pb-3.5 safe-top z-20">
             <h1 id="header-title" class="typo-heading text-zinc-950 dark:text-zinc-50">Thống kê</h1>
-            <p id="header-desc" class="typo-desc text-zinc-500 dark:text-zinc-400 mt-1">Tổng quan dòng tiền thu chi của bạn</p>
+            <p id="header-desc" class="typo-desc text-zinc-500 dark:text-zinc-400 mt-0.5">Tổng quan dòng tiền thu chi của bạn</p>
         </header>
 
         <!-- Nội dung cuộn độc lập (Padding 16px) -->
@@ -644,10 +626,10 @@
 
             <!-- ==================== 3. MÀN HÌNH TIẾT KIỆM ==================== -->
             <section id="view-savings" class="hidden space-y-4">
-                <!-- Card Highlight Tổng số tiền đã tiết kiệm được (Shadcn Dark/Primary Card) -->
+                <!-- Card Highlight Tổng số tiền đã tiết kiệm được (Shadcn Primary Card - Von Restorff Effect) -->
                 <div class="rounded-2xl p-4 bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 border border-zinc-900 dark:border-zinc-200">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="typo-label uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Tổng đã tiết kiệm</p>
+                        <p class="typo-label text-zinc-400 dark:text-zinc-500">Tổng đã tiết kiệm</p>
                         <span id="savings-goal-count-badge" class="typo-badge shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 dark:bg-zinc-900/10 text-zinc-50 dark:text-zinc-900 tabular-nums">
                             0 danh mục
                         </span>
@@ -658,18 +640,7 @@
                 <!-- Card Hạn mức Tiết kiệm áp dụng theo Phân bổ -->
                 <div id="savings-budget-card" class="shadcn-card p-4 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="typo-label uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Tổng đã tiết kiệm</p>
-                        <span id="savings-goal-count-badge" class="typo-badge shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 dark:bg-zinc-900/10 text-zinc-50 dark:text-zinc-900 tabular-nums">
-                            0 danh mục
-                        </span>
-                    </div>
-                    <p id="savings-total-current" class="typo-kpi mt-2 truncate tabular-nums">0 ₫</p>
-                </div>
-
-                <!-- Card Hạn mức Tiết kiệm áp dụng theo Phân bổ -->
-                <div id="savings-budget-card" class="shadcn-card p-3.5 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="typo-label uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Hạn mức tiết kiệm kỳ này</span>
+                        <span class="typo-label text-zinc-500 dark:text-zinc-400">Hạn mức tiết kiệm kỳ này</span>
                         <span id="savings-budget-ratio-badge" class="badge-success typo-badge inline-flex items-center px-2 py-0.5 rounded-full tabular-nums">
                             70% thu nhập
                         </span>
@@ -684,8 +655,8 @@
                     <p id="savings-budget-status" class="typo-desc text-zinc-500 dark:text-zinc-400 tabular-nums">Chưa có thu nhập kỳ này</p>
                 </div>
 
-                <!-- Nút Primary tạo Danh mục tiết kiệm mới (Hành động chính duy nhất) -->
-                <button id="btn-open-saving-goal" type="button" class="btn-default typo-btn w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl">
+                <!-- Nút Primary tạo Danh mục tiết kiệm mới (Fitts's Law: min-h 44px) -->
+                <button id="btn-open-saving-goal" type="button" class="btn-default typo-btn w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl">
                     <i class="ph ph-folder-plus text-base"></i>
                     <span>Thêm danh mục tiết kiệm</span>
                 </button>
@@ -821,21 +792,21 @@
                     <div class="h-px w-full bg-zinc-100 dark:bg-zinc-800"></div>
 
                     <!-- 2 Button cùng xuất hiện: 1 Primary (Cấu hình quan trọng) + 1 Outline (Xóa dữ liệu - Error Prevention) -->
-                    <div class="space-y-4">
-                        <button id="btn-open-budget-manager" type="button" class="btn-default w-full flex items-center justify-between gap-3 p-3.5 rounded-xl text-left">
+                    <div class="space-y-3">
+                        <button id="btn-open-budget-manager" type="button" class="btn-default w-full min-h-[44px] flex items-center justify-between gap-3 p-3.5 rounded-xl text-left">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-9 h-9 rounded-xl bg-white/15 dark:bg-zinc-900/10 flex items-center justify-center text-zinc-50 dark:text-zinc-950 shrink-0">
                                     <i class="ph ph-sliders-horizontal text-lg"></i>
                                 </div>
                                 <div class="min-w-0">
                                     <p class="typo-btn text-zinc-50 dark:text-zinc-950 truncate">Phân bổ & Hạn mức</p>
-                                    <p id="settings-budget-btn-desc" class="typo-desc text-zinc-300 dark:text-zinc-600 truncate tabular-nums">Chi 30% · Tiết kiệm 70%</p>
+                                    <p id="settings-budget-btn-desc" class="typo-caption text-zinc-300 dark:text-zinc-600 truncate tabular-nums mt-0.5">Chi 30% · Tiết kiệm 70%</p>
                                 </div>
                             </div>
                             <i class="ph ph-caret-right text-base text-zinc-300 dark:text-zinc-600 shrink-0"></i>
                         </button>
 
-                        <button id="btn-reset-all" type="button" class="btn-destructive-outline typo-btn w-full flex items-center justify-between px-4 py-3 rounded-xl">
+                        <button id="btn-reset-all" type="button" class="btn-destructive-outline typo-btn w-full min-h-[44px] flex items-center justify-between px-4 py-2.5 rounded-xl">
                             <span class="flex items-center gap-2">
                                 <i class="ph ph-trash text-base"></i>
                                 <span>Xóa toàn bộ dữ liệu</span>
@@ -1038,7 +1009,7 @@
 
                 <!-- Cụm Nút (+) Primary & Menu viên thuốc dọc 4 hành động đồng bộ -->
                 <div class="relative shrink-0 pointer-events-auto">
-                    <div id="fab-action-menu" class="hidden animate-fab-up absolute bottom-[62px] left-1/2 -translate-x-1/2 w-[96px] p-1.5 rounded-full bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-zinc-200/90 dark:border-zinc-800 shadow-[0_12px_32px_rgba(9,9,11,0.14)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)] flex flex-col items-center gap-1">
+                    <div id="fab-action-menu" class="hidden animate-fab-up absolute bottom-[62px] left-1/2 -translate-x-1/2 w-[88px] p-1.5 rounded-full bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-zinc-200/90 dark:border-zinc-800 shadow-[0_12px_32px_rgba(9,9,11,0.14)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)] flex flex-col items-center gap-1">
                         <button type="button" data-fab-action="lend" class="fab-action-item btn-ghost w-full py-2.5 px-1 rounded-full flex flex-col items-center justify-center gap-1">
                             <i class="ph ph-hand-coins text-[18px] leading-none"></i>
                             <span class="typo-label leading-none">Cho vay</span>
