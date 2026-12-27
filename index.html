@@ -152,13 +152,15 @@
             }
         }
 
-        /* Chống Safari iOS tự động zoom khi chạm ô nhập liệu */
+        /* Đồng bộ cỡ chữ 14px cho toàn bộ Input ở tất cả các màn hình */
         input[type="text"],
         input[type="search"],
-        input[type="date"] {
-            font-size: 16px;
+        input[type="date"],
+        input[type="number"] {
+            font-size: 14px !important;
+            line-height: 1.45;
         }
-        /* Riêng ô Search Input: 14px Regular chuẩn Shadcn Input (không zoom nhờ viewport) */
+        /* Riêng ô Search Input: 14px Regular chuẩn Shadcn Input */
         input.input-search {
             font-size: 14px !important;
             line-height: 1.45 !important;
@@ -192,10 +194,11 @@
 
         /* Hiệu ứng mượt (< 250ms theo Doherty Threshold) */
         @keyframes fabUp {
-            from { opacity: 0; transform: translate(-50%, 10px) scale(0.95); }
-            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            from { opacity: 0; transform: translateY(10px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
         .animate-fab-up {
+            transform-origin: bottom center;
             animation: fabUp 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         @keyframes sheetUp {
@@ -389,6 +392,13 @@
             color: var(--warning);
             border: 1px solid var(--warning-border);
         }
+        /* Counter đếm số màu đỏ nổi bật (Shadcn Destructive Badge) */
+        .badge-counter {
+            background-color: var(--destructive);
+            color: var(--destructive-foreground);
+            border: 1px solid transparent;
+            min-width: 18px;
+        }
 
         /* TabsList & TabsTrigger (Shadcn UI) */
         .shadcn-tabs-list {
@@ -472,6 +482,35 @@
                     </span>
                 </div>
 
+                <!-- Card Highlight Chênh lệch Thu - Chi (Thông số quan trọng nhất - Von Restorff Effect) -->
+                <div class="rounded-2xl p-4 bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 border border-zinc-900 dark:border-zinc-200">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="typo-label uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Chênh lệch (Thu - Chi)</p>
+                            <p id="stats-net-amount" class="typo-kpi mt-1 text-zinc-50 dark:text-zinc-950 truncate tabular-nums">0 ₫</p>
+                        </div>
+                        <span id="stats-keep-badge" class="typo-badge shrink-0 inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 dark:bg-emerald-600/15 dark:text-emerald-700 tabular-nums">
+                            0% giữ lại
+                        </span>
+                    </div>
+
+                    <div class="mt-3.5 h-2 w-full rounded-full bg-white/15 dark:bg-zinc-900/15 overflow-hidden flex">
+                        <div id="stats-bar-income" class="h-full bg-emerald-400 dark:bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+                        <div id="stats-bar-expense" class="h-full bg-rose-400 dark:bg-rose-600 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <div class="mt-2.5 flex items-center justify-between typo-caption tabular-nums">
+                        <div class="flex items-center gap-1.5 text-zinc-400 dark:text-zinc-600">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 dark:bg-emerald-600"></span>
+                            <span>Thu: <strong id="stats-income-pct" class="font-semibold text-zinc-50 dark:text-zinc-950">0%</strong></span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-zinc-400 dark:text-zinc-600">
+                            <span class="w-2 h-2 rounded-full bg-rose-400 dark:bg-rose-600"></span>
+                            <span>Chi: <strong id="stats-expense-pct" class="font-semibold text-zinc-50 dark:text-zinc-950">0%</strong></span>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 4 Card chỉ số chính (Lưới 2x2 Mobile - Gap 16px, Padding 16px) -->
                 <div class="grid grid-cols-2 gap-4">
                     <div class="shadcn-card min-w-0 p-4">
@@ -535,35 +574,6 @@
                     </button>
                 </div>
 
-                <!-- Card Chênh lệch Thu - Chi -->
-                <div class="shadcn-card p-4">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="typo-label uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Chênh lệch (Thu - Chi)</p>
-                            <p id="stats-net-amount" class="typo-kpi mt-1 text-zinc-950 dark:text-zinc-50 truncate tabular-nums">0 ₫</p>
-                        </div>
-                        <span id="stats-keep-badge" class="badge-success typo-badge shrink-0 inline-flex items-center px-2.5 py-1 rounded-full tabular-nums">
-                            0% giữ lại
-                        </span>
-                    </div>
-
-                    <div class="mt-3.5 h-2 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex">
-                        <div id="stats-bar-income" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-                        <div id="stats-bar-expense" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
-                    </div>
-
-                    <div class="mt-2.5 flex items-center justify-between typo-caption tabular-nums">
-                        <div class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span>Thu: <strong id="stats-income-pct" class="font-semibold text-zinc-900 dark:text-zinc-100">0%</strong></span>
-                        </div>
-                        <div class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                            <span>Chi: <strong id="stats-expense-pct" class="font-semibold text-zinc-900 dark:text-zinc-100">0%</strong></span>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Card Theo danh mục -->
                 <div class="shadcn-card p-4">
                     <div class="flex items-center justify-between gap-2 mb-4">
@@ -602,22 +612,22 @@
                 <div class="shadcn-tabs-list grid grid-cols-3 gap-1">
                     <button id="filter-all" type="button" class="shadcn-tab-active typo-label min-w-0 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all">
                         <span class="truncate">Tất cả</span>
-                        <span id="badge-count-all" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                        <span id="badge-count-all" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                     </button>
                     <button id="filter-expense" type="button" class="shadcn-tab-idle typo-label min-w-0 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all">
                         <span class="truncate">Chi tiêu</span>
-                        <span id="badge-count-expense" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                        <span id="badge-count-expense" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                     </button>
                     <button id="filter-income" type="button" class="shadcn-tab-idle typo-label min-w-0 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all">
                         <span class="truncate">Thu nhập</span>
-                        <span id="badge-count-income" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                        <span id="badge-count-income" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                     </button>
                 </div>
 
-                <!-- Thẻ tóm tắt bộ lọc -->
-                <div class="shadcn-card p-4 flex items-center justify-between gap-2">
-                    <span id="history-summary-label" class="typo-body text-zinc-500 dark:text-zinc-400">Chênh lệch tổng</span>
-                    <span id="history-summary-amount" class="typo-kpi-sm text-zinc-950 dark:text-zinc-50 tabular-nums">0 ₫</span>
+                <!-- Card Highlight Chênh lệch tổng / tóm tắt bộ lọc -->
+                <div class="rounded-2xl p-4 bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 border border-zinc-900 dark:border-zinc-200 flex items-center justify-between gap-3">
+                    <span id="history-summary-label" class="typo-label uppercase tracking-wider text-zinc-400 dark:text-zinc-500 shrink-0">Chênh lệch tổng</span>
+                    <span id="history-summary-amount" class="typo-kpi text-zinc-50 dark:text-zinc-950 truncate tabular-nums">0 ₫</span>
                 </div>
 
                 <!-- Danh sách giao dịch -->
@@ -665,15 +675,15 @@
                 <div class="shadcn-tabs-list grid grid-cols-3 gap-1">
                     <button id="savings-filter-all" type="button" class="shadcn-tab-active typo-label min-w-0 flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg transition-all">
                         <span class="truncate">Tất cả</span>
-                        <span id="savings-badge-all" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                        <span id="savings-badge-all" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                     </button>
                     <button id="savings-filter-active" type="button" class="shadcn-tab-idle typo-label min-w-0 flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg transition-all">
                         <span class="truncate">Đang góp</span>
-                        <span id="savings-badge-active" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                        <span id="savings-badge-active" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                     </button>
                     <button id="savings-filter-completed" type="button" class="shadcn-tab-idle typo-label min-w-0 flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg transition-all">
                         <span class="truncate">Đạt mục tiêu</span>
-                        <span id="savings-badge-completed" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                        <span id="savings-badge-completed" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                     </button>
                 </div>
 
@@ -735,15 +745,15 @@
                 <div class="shadcn-tabs-list grid grid-cols-3 gap-1">
                     <button id="debt-filter-all" type="button" class="shadcn-tab-active typo-label min-w-0 flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg transition-all">
                         <span class="truncate">Tất cả</span>
-                        <span id="debt-badge-all" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                        <span id="debt-badge-all" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                     </button>
                     <button id="debt-filter-borrow" type="button" class="shadcn-tab-idle typo-label min-w-0 flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg transition-all">
                         <span class="truncate">Đang nợ</span>
-                        <span id="debt-badge-borrow" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                        <span id="debt-badge-borrow" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                     </button>
                     <button id="debt-filter-lend" type="button" class="shadcn-tab-idle typo-label min-w-0 flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg transition-all">
                         <span class="truncate">Cho vay</span>
-                        <span id="debt-badge-lend" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                        <span id="debt-badge-lend" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                     </button>
                 </div>
 
@@ -753,11 +763,11 @@
                     <div class="shadcn-tabs-list inline-flex items-center">
                         <button id="debt-status-active" type="button" class="shadcn-tab-active typo-label inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all">
                             <span>Chưa xong</span>
-                            <span id="debt-badge-active" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                            <span id="debt-badge-active" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                         </button>
                         <button id="debt-status-settled" type="button" class="shadcn-tab-idle typo-label inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all">
                             <span>Đã xong</span>
-                            <span id="debt-badge-settled" class="badge-secondary typo-badge px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+                            <span id="debt-badge-settled" class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">0</span>
                         </button>
                     </div>
                 </div>
@@ -1007,24 +1017,24 @@
                     </button>
                 </div>
 
-                <!-- Cụm Nút (+) Primary & Menu viên thuốc dọc 4 hành động đồng bộ -->
+                <!-- Cụm Nút (+) Primary & Menu viên thuốc dọc thu gọn thẳng hàng 52px -->
                 <div class="relative shrink-0 pointer-events-auto">
-                    <div id="fab-action-menu" class="hidden animate-fab-up absolute bottom-[62px] left-1/2 -translate-x-1/2 w-[88px] p-1.5 rounded-full bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-zinc-200/90 dark:border-zinc-800 shadow-[0_12px_32px_rgba(9,9,11,0.14)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)] flex flex-col items-center gap-1">
-                        <button type="button" data-fab-action="lend" class="fab-action-item btn-ghost w-full py-2.5 px-1 rounded-full flex flex-col items-center justify-center gap-1">
-                            <i class="ph ph-hand-coins text-[18px] leading-none"></i>
-                            <span class="typo-label leading-none">Cho vay</span>
+                    <div id="fab-action-menu" class="hidden animate-fab-up absolute bottom-[60px] right-0 w-[52px] p-[3px] rounded-full bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-zinc-200/90 dark:border-zinc-800 shadow-[0_12px_32px_rgba(9,9,11,0.14)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)] flex flex-col items-center gap-1">
+                        <button type="button" data-fab-action="lend" aria-label="Cho vay" class="fab-action-item relative w-[44px] h-[44px] rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors">
+                            <span class="absolute right-[54px] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 shadow-sm typo-label text-zinc-900 dark:text-zinc-100 whitespace-nowrap">Cho vay</span>
+                            <i class="ph ph-hand-coins text-[20px] leading-none"></i>
                         </button>
-                        <button type="button" data-fab-action="borrow" class="fab-action-item btn-ghost w-full py-2.5 px-1 rounded-full flex flex-col items-center justify-center gap-1">
-                            <i class="ph ph-handshake text-[18px] leading-none"></i>
-                            <span class="typo-label leading-none">Đi vay</span>
+                        <button type="button" data-fab-action="borrow" aria-label="Đi vay" class="fab-action-item relative w-[44px] h-[44px] rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors">
+                            <span class="absolute right-[54px] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 shadow-sm typo-label text-zinc-900 dark:text-zinc-100 whitespace-nowrap">Đi vay</span>
+                            <i class="ph ph-handshake text-[20px] leading-none"></i>
                         </button>
-                        <button type="button" data-fab-action="income" class="fab-action-item btn-ghost w-full py-2.5 px-1 rounded-full flex flex-col items-center justify-center gap-1">
-                            <i class="ph ph-arrow-down-left text-[18px] leading-none"></i>
-                            <span class="typo-label leading-none">Thu nhập</span>
+                        <button type="button" data-fab-action="income" aria-label="Thu nhập" class="fab-action-item relative w-[44px] h-[44px] rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors">
+                            <span class="absolute right-[54px] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 shadow-sm typo-label text-zinc-900 dark:text-zinc-100 whitespace-nowrap">Thu nhập</span>
+                            <i class="ph ph-arrow-down-left text-[20px] leading-none"></i>
                         </button>
-                        <button type="button" data-fab-action="expense" class="fab-action-item btn-ghost w-full py-2.5 px-1 rounded-full flex flex-col items-center justify-center gap-1">
-                            <i class="ph ph-arrow-up-right text-[18px] leading-none"></i>
-                            <span class="typo-label leading-none">Chi tiêu</span>
+                        <button type="button" data-fab-action="expense" aria-label="Chi tiêu" class="fab-action-item relative w-[44px] h-[44px] rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors">
+                            <span class="absolute right-[54px] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 shadow-sm typo-label text-zinc-900 dark:text-zinc-100 whitespace-nowrap">Chi tiêu</span>
+                            <i class="ph ph-arrow-up-right text-[20px] leading-none"></i>
                         </button>
                     </div>
 
@@ -1063,7 +1073,7 @@
                             inputmode="numeric"
                             autocomplete="off"
                             placeholder="0"
-                            class="w-full min-w-0 bg-transparent text-2xl font-semibold text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums"
+                            class="w-full min-w-0 bg-transparent text-sm font-semibold text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums"
                         />
                         <span class="typo-body font-medium text-zinc-400 dark:text-zinc-500 shrink-0">VNĐ</span>
                     </div>
@@ -1137,7 +1147,7 @@
                         Số tiền mục tiêu *
                     </label>
                     <div class="flex items-center gap-2">
-                        <input id="sg-target-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full min-w-0 bg-transparent text-xl font-semibold text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums" />
+                        <input id="sg-target-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full min-w-0 bg-transparent text-sm font-semibold text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums" />
                         <span class="typo-label text-zinc-400 shrink-0">VNĐ</span>
                     </div>
                 </div>
@@ -1147,7 +1157,7 @@
                         Số tiền hiện tại đang có
                     </label>
                     <div class="flex items-center gap-2">
-                        <input id="sg-current-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full min-w-0 bg-transparent text-lg font-semibold text-emerald-600 dark:text-emerald-400 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums" />
+                        <input id="sg-current-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full min-w-0 bg-transparent text-sm font-semibold text-emerald-600 dark:text-emerald-400 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums" />
                         <span class="typo-label text-zinc-400 shrink-0">VNĐ</span>
                     </div>
                 </div>
@@ -1209,7 +1219,7 @@
                         Số tiền thêm vào danh mục *
                     </label>
                     <div class="flex items-center gap-2">
-                        <input id="sd-amount-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full min-w-0 bg-transparent text-2xl font-semibold text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums" />
+                        <input id="sd-amount-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full min-w-0 bg-transparent text-sm font-semibold text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums" />
                         <span class="typo-body font-medium text-zinc-400 dark:text-zinc-500 shrink-0">VNĐ</span>
                     </div>
                 </div>
@@ -1276,7 +1286,7 @@
                         Số tiền *
                     </label>
                     <div class="flex items-center gap-2">
-                        <input id="debt-amount-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full min-w-0 bg-transparent text-2xl font-semibold text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums" />
+                        <input id="debt-amount-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full min-w-0 bg-transparent text-sm font-semibold text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums" />
                         <span class="typo-body font-medium text-zinc-400 shrink-0">VNĐ</span>
                     </div>
                 </div>
@@ -1357,7 +1367,7 @@
                         </button>
                     </div>
                     <div class="flex items-center gap-2">
-                        <input id="dp-amount-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full min-w-0 bg-transparent text-2xl font-semibold text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums" />
+                        <input id="dp-amount-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full min-w-0 bg-transparent text-sm font-semibold text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-300 dark:placeholder:text-zinc-700 focus:outline-none tabular-nums" />
                         <span class="typo-body font-medium text-zinc-400 shrink-0">VNĐ</span>
                     </div>
                 </div>
@@ -1833,7 +1843,11 @@
                 const keepPct = totalIncome > 0 ? Math.round((net / totalIncome) * 100) : 0;
                 const keepBadge = document.getElementById('stats-keep-badge');
                 keepBadge.textContent = `${keepPct}% giữ lại`;
-                keepBadge.className = `${keepPct >= 0 ? 'badge-success' : 'badge-destructive'} typo-badge shrink-0 inline-flex items-center px-2.5 py-1 rounded-full tabular-nums`;
+                keepBadge.className = `${
+                    keepPct >= 0
+                        ? 'bg-emerald-500/20 text-emerald-300 dark:bg-emerald-600/15 dark:text-emerald-700'
+                        : 'bg-rose-500/20 text-rose-300 dark:bg-rose-600/15 dark:text-rose-700'
+                } typo-badge shrink-0 inline-flex items-center px-2.5 py-1 rounded-full tabular-nums`;
 
                 const totalFlow = totalIncome + totalExpense;
                 const incPct = totalFlow > 0 ? Math.round((totalIncome / totalFlow) * 100) : 0;
@@ -1893,7 +1907,7 @@
                                         <i class="ph ${cat.icon} text-base"></i>
                                     </span>
                                     <span class="typo-body text-zinc-950 dark:text-zinc-50 truncate">${escapeHTML(cat.name)}</span>
-                                    <span class="badge-secondary typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">${info.count}</span>
+                                    <span class="badge-counter typo-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded-full tabular-nums">${info.count}</span>
                                 </div>
                                 <div class="flex items-baseline gap-1.5 shrink-0 tabular-nums">
                                     <span class="typo-kpi-sm text-zinc-950 dark:text-zinc-50">${formatVND(info.amount)}</span>
@@ -1947,17 +1961,17 @@
                     const total = filtered.reduce((s, t) => s + t.amount, 0);
                     sumLabel.textContent = 'Tổng chi tiêu';
                     sumAmount.textContent = `-${formatVND(total)}`;
-                    sumAmount.className = 'typo-kpi-sm text-rose-600 dark:text-rose-400 tabular-nums';
+                    sumAmount.className = 'typo-kpi text-rose-400 dark:text-rose-600 truncate tabular-nums';
                 } else if (state.historyFilter === 'income') {
                     const total = filtered.reduce((s, t) => s + t.amount, 0);
                     sumLabel.textContent = 'Tổng thu nhập';
                     sumAmount.textContent = `+${formatVND(total)}`;
-                    sumAmount.className = 'typo-kpi-sm text-emerald-600 dark:text-emerald-400 tabular-nums';
+                    sumAmount.className = 'typo-kpi text-emerald-400 dark:text-emerald-600 truncate tabular-nums';
                 } else {
                     const net = filtered.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
                     sumLabel.textContent = 'Chênh lệch tổng';
                     sumAmount.textContent = (net > 0 ? '+' : '') + formatVND(net);
-                    sumAmount.className = 'typo-kpi-sm text-zinc-950 dark:text-zinc-50 tabular-nums';
+                    sumAmount.className = 'typo-kpi text-zinc-50 dark:text-zinc-950 truncate tabular-nums';
                 }
 
                 const listEl = document.getElementById('history-list');
