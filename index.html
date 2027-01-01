@@ -616,23 +616,26 @@
 
             <!-- ==================== 1. MÀN HÌNH THỐNG KÊ ==================== -->
             <section id="view-stats" class="space-y-4">
-                <!-- Shadcn Tabs (Ngày / Tuần / Tháng / Năm - mặc định Ngày) & Badge tổng giao dịch -->
-                <div class="flex items-center justify-between gap-4">
+                <!-- Shadcn Tabs (Ngày / Tuần / Tháng / Năm / Tất cả) & Badge tổng giao dịch -->
+                <div class="flex items-center justify-between gap-2">
                     <div role="tablist" aria-label="Bộ lọc thời gian thống kê" class="shadcn-tabs-list inline-flex items-center rounded-full shrink-0">
-                        <button id="period-day" type="button" role="tab" aria-selected="true" class="shadcn-tab-active typo-label px-2.5 py-1 rounded-full transition-all">
+                        <button id="period-day" type="button" role="tab" aria-selected="true" class="shadcn-tab-active typo-label px-2 py-1 rounded-full transition-all">
                             Ngày
                         </button>
-                        <button id="period-week" type="button" role="tab" aria-selected="false" class="shadcn-tab-idle typo-label px-2.5 py-1 rounded-full transition-all">
+                        <button id="period-week" type="button" role="tab" aria-selected="false" class="shadcn-tab-idle typo-label px-2 py-1 rounded-full transition-all">
                             Tuần
                         </button>
-                        <button id="period-month" type="button" role="tab" aria-selected="false" class="shadcn-tab-idle typo-label px-2.5 py-1 rounded-full transition-all">
+                        <button id="period-month" type="button" role="tab" aria-selected="false" class="shadcn-tab-idle typo-label px-2 py-1 rounded-full transition-all">
                             Tháng
                         </button>
-                        <button id="period-year" type="button" role="tab" aria-selected="false" class="shadcn-tab-idle typo-label px-2.5 py-1 rounded-full transition-all">
+                        <button id="period-year" type="button" role="tab" aria-selected="false" class="shadcn-tab-idle typo-label px-2 py-1 rounded-full transition-all">
                             Năm
                         </button>
+                        <button id="period-all" type="button" role="tab" aria-selected="false" class="shadcn-tab-idle typo-label px-2 py-1 rounded-full transition-all">
+                            Tất cả
+                        </button>
                     </div>
-                    <span id="stats-tx-badge" class="badge-outline typo-badge inline-flex items-center px-2.5 py-1 rounded-full tabular-nums shrink-0">
+                    <span id="stats-tx-badge" class="badge-outline typo-badge inline-flex items-center px-2 py-1 rounded-full tabular-nums shrink-0">
                         0 giao dịch
                     </span>
                 </div>
@@ -1788,14 +1791,31 @@
                 return state.wallets.find(w => w.id === id) || state.wallets[0];
             }
 
+            // Chuẩn hóa chuỗi ngày về dạng YYYY-MM-DD để lọc kỳ thống kê chính xác
+            function normalizeISODate(dateStr) {
+                if (!dateStr) return '';
+                const s = String(dateStr).trim();
+                const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+                if (isoMatch) {
+                    return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+                }
+                const vnMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+                if (vnMatch) {
+                    return `${vnMatch[3]}-${vnMatch[2].padStart(2, '0')}-${vnMatch[1].padStart(2, '0')}`;
+                }
+                return s.slice(0, 10);
+            }
+
             function isDateInPeriod(dateStr, period) {
-                if (!dateStr) return false;
+                if (period === 'all') return true;
+                const norm = normalizeISODate(dateStr);
+                if (!norm) return false;
                 const today = new Date();
                 const todayStr = getTodayISO();
-                if (period === 'day') return dateStr === todayStr;
+                if (period === 'day') return norm === todayStr;
 
-                const parts = dateStr.split('-').map(Number);
-                if (parts.length !== 3) return false;
+                const parts = norm.split('-').map(Number);
+                if (parts.length !== 3 || parts.some(Number.isNaN)) return false;
                 const d = new Date(parts[0], parts[1] - 1, parts[2]);
 
                 if (period === 'month') {
@@ -2226,16 +2246,16 @@
                 const incomes = txs.filter(t => t.type === 'income');
                 const expenses = txs.filter(t => t.type === 'expense');
 
-                const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
-                const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
+                const totalIncome = incomes.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+                const totalExpense = expenses.reduce((s, t) => s + (Number(t.amount) || 0), 0);
                 const net = totalIncome - totalExpense;
 
-                ['day', 'week', 'month', 'year'].forEach(p => {
+                ['day', 'week', 'month', 'year', 'all'].forEach(p => {
                     const btn = document.getElementById(`period-${p}`);
                     if (!btn) return;
                     const isActive = state.statsPeriod === p;
                     btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                    btn.className = `${isActive ? 'shadcn-tab-active' : 'shadcn-tab-idle'} typo-label px-2.5 py-1 rounded-full transition-all`;
+                    btn.className = `${isActive ? 'shadcn-tab-active' : 'shadcn-tab-idle'} typo-label px-2 py-1 rounded-full transition-all`;
                 });
 
                 document.getElementById('stats-tx-badge').textContent = `${txs.length} giao dịch`;
@@ -2290,7 +2310,7 @@
                 const grouped = {};
                 targetTxs.forEach(tx => {
                     if (!grouped[tx.categoryId]) grouped[tx.categoryId] = { amount: 0, count: 0 };
-                    grouped[tx.categoryId].amount += tx.amount;
+                    grouped[tx.categoryId].amount += (Number(tx.amount) || 0);
                     grouped[tx.categoryId].count += 1;
                 });
 
@@ -2353,17 +2373,17 @@
                 const sumLabel = document.getElementById('history-summary-label');
                 const sumAmount = document.getElementById('history-summary-amount');
                 if (state.historyFilter === 'expense') {
-                    const total = filtered.reduce((s, t) => s + t.amount, 0);
+                    const total = filtered.reduce((s, t) => s + (Number(t.amount) || 0), 0);
                     sumLabel.textContent = 'Tổng chi tiêu';
                     sumAmount.textContent = `-${formatVND(total)}`;
                     sumAmount.className = 'typo-kpi text-rose-400 dark:text-rose-600 truncate tabular-nums';
                 } else if (state.historyFilter === 'income') {
-                    const total = filtered.reduce((s, t) => s + t.amount, 0);
+                    const total = filtered.reduce((s, t) => s + (Number(t.amount) || 0), 0);
                     sumLabel.textContent = 'Tổng thu nhập';
                     sumAmount.textContent = `+${formatVND(total)}`;
                     sumAmount.className = 'typo-kpi text-emerald-400 dark:text-emerald-600 truncate tabular-nums';
                 } else {
-                    const net = filtered.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
+                    const net = filtered.reduce((s, t) => s + (t.type === 'income' ? (Number(t.amount) || 0) : -(Number(t.amount) || 0)), 0);
                     sumLabel.textContent = 'Chênh lệch tổng';
                     sumAmount.textContent = (net > 0 ? '+' : '') + formatVND(net);
                     sumAmount.className = 'typo-kpi text-zinc-50 dark:text-zinc-950 truncate tabular-nums';
@@ -2778,9 +2798,9 @@
             function getBudgetMetrics(period) {
                 const p = period || state.budgetPeriod;
                 const txs = state.transactions.filter(t => isDateInPeriod(t.date, p));
-                const incomePool = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+                const incomePool = txs.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
                 const expenses = txs.filter(t => t.type === 'expense');
-                const totalSpent = expenses.reduce((s, t) => s + t.amount, 0);
+                const totalSpent = expenses.reduce((s, t) => s + (Number(t.amount) || 0), 0);
                 const periodSaved = state.savingLogs
                     .filter(l => isDateInPeriod(l.date, p))
                     .reduce((s, l) => s + (Number(l.amount) || 0), 0);
@@ -2965,7 +2985,7 @@
                 if (amount <= 0) return false;
                 const cat = getCategoryById(type, txData.categoryId);
                 const walletId = state.wallets.some(w => w.id === txData.walletId) ? txData.walletId : 'cash';
-                const dateVal = txData.date || getTodayISO();
+                const dateVal = normalizeISODate(txData.date) || getTodayISO();
                 const noteVal = String(txData.note || '').trim();
 
                 state.transactions.unshift({
@@ -2978,6 +2998,12 @@
                     date: dateVal,
                     note: noteVal
                 });
+
+                // Tự động điều chỉnh kỳ Thống kê nếu ngày giao dịch mới nằm ngoài kỳ đang xem
+                if (!isDateInPeriod(dateVal, state.statsPeriod)) {
+                    const periodOrder = ['day', 'week', 'month', 'year', 'all'];
+                    state.statsPeriod = periodOrder.find(p => isDateInPeriod(dateVal, p)) || 'all';
+                }
 
                 if (saveState()) {
                     if (type === 'expense') {
@@ -3822,7 +3848,7 @@
                 });
 
                 // Bộ lọc & điều hướng nhanh màn Thống kê
-                ['day', 'week', 'month', 'year'].forEach(p => {
+                ['day', 'week', 'month', 'year', 'all'].forEach(p => {
                     bindEvent(`period-${p}`, 'click', () => { state.statsPeriod = p; renderStats(); });
                 });
 
