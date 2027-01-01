@@ -10,15 +10,6 @@
     <meta name="theme-color" id="meta-theme-color" content="#ffffff" />
     <title>Quản lý tài chính cá nhân</title>
 
-    <!-- App Logo (iPhone Home Screen) & Favicon chuẩn Safari iOS -->
-    <link rel="icon" type="image/jpeg" href="app-logo.jpg?v=2" />
-    <link rel="shortcut icon" type="image/jpeg" href="app-logo.jpg?v=2" />
-    <link rel="apple-touch-icon" href="app-logo.jpg?v=2" />
-    <link rel="apple-touch-icon" sizes="180x180" href="app-logo.jpg?v=2" />
-    <link rel="apple-touch-icon" sizes="167x167" href="app-logo.jpg?v=2" />
-    <link rel="apple-touch-icon" sizes="152x152" href="app-logo.jpg?v=2" />
-    <link rel="apple-touch-icon" sizes="120x120" href="app-logo.jpg?v=2" />
-
     <!-- Font Inter (Shadcn UI Default) + Roboto Mono (Số liệu tài chính) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -355,15 +346,6 @@
         .dark .swipe-edge-shadow {
             box-shadow: -12px 0 36px rgba(0, 0, 0, 0.55);
         }
-        @keyframes micPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
-            50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
-        }
-        .mic-listening {
-            background-color: var(--destructive) !important;
-            color: var(--destructive-foreground) !important;
-            animation: micPulse 1.3s ease-in-out infinite;
-        }
         @keyframes ptrSpin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -610,8 +592,8 @@
     <!-- Khung Mobile App duy nhất (Ưu tiên Safari iPhone XS Max) -->
     <div id="app-root" class="app-shell flex flex-col overflow-hidden">
 
-        <!-- Header Liquid Glass: Tiêu đề + Lịch sử & Thông báo + Thanh Nhập nhanh chuẩn Shadcn UI -->
-        <header class="shrink-0 liquid-glass border-x-0 border-t-0 rounded-b-3xl px-4 pb-3.5 safe-top z-20 space-y-3">
+        <!-- Header Liquid Glass: Tiêu đề + Lịch sử & Thông báo -->
+        <header class="shrink-0 liquid-glass border-x-0 border-t-0 rounded-b-3xl px-4 pb-3.5 safe-top z-20">
             <div class="flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     <h1 id="header-title" class="typo-heading text-zinc-950 dark:text-zinc-50 truncate">Thống kê</h1>
@@ -627,68 +609,6 @@
                     </button>
                 </div>
             </div>
-
-            <!-- Input Nhập nhanh 1 dòng trên Header (Shadcn Input + Liquid Glass + Giọng nói) -->
-            <form id="fast-entry-form" class="space-y-2">
-                <div class="flex items-center gap-2">
-                    <div class="shadcn-input-box flex-1 min-w-0 rounded-full flex items-center gap-1.5 pl-3.5 pr-1.5 h-10">
-                        <i class="ph ph-lightning text-base text-zinc-500 dark:text-zinc-400 shrink-0"></i>
-                        <input
-                            id="fast-entry-input"
-                            type="text"
-                            autocomplete="off"
-                            enterkeyhint="done"
-                            placeholder="VD: 01/01/2027 Chi tiêu 84k cà phê Giảng"
-                            class="w-full min-w-0 bg-transparent text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none"
-                        />
-                        <button id="fast-entry-clear" type="button" aria-label="Xóa nội dung" class="hidden btn-ghost rounded-full p-1 shrink-0">
-                            <i class="ph ph-x-circle text-base"></i>
-                        </button>
-                        <button id="fast-entry-mic" type="button" aria-label="Nhập bằng giọng nói" class="btn-ghost w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all">
-                            <i id="fast-entry-mic-icon" class="ph ph-microphone text-base"></i>
-                        </button>
-                    </div>
-                    <button id="fast-entry-submit" type="submit" aria-label="Lưu nhanh" class="btn-default w-10 h-10 rounded-full flex items-center justify-center shrink-0">
-                        <i class="ph ph-paper-plane-right text-base"></i>
-                    </button>
-                </div>
-
-                <!-- Trạng thái đang nghe giọng nói -->
-                <div id="fast-entry-voice-status" class="hidden rounded-full px-3 py-1.5 badge-destructive typo-caption flex items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-1.5 truncate">
-                        <span class="w-2 h-2 rounded-full bg-red-600 dark:bg-red-400 animate-pulse shrink-0"></span>
-                        <span id="fast-entry-voice-label" class="truncate">Đang nghe... dừng 5s sẽ tự lưu</span>
-                    </span>
-                    <button id="fast-entry-voice-stop" type="button" class="typo-label font-semibold shrink-0 underline">Dừng</button>
-                </div>
-
-                <!-- Thanh đếm ngược 5 giây tự động lưu sau khi dừng nói -->
-                <div id="fast-entry-autosave-bar" class="hidden rounded-full px-3 py-1.5 badge-secondary typo-caption flex items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-1.5 truncate tabular-nums">
-                        <i class="ph ph-timer text-sm shrink-0"></i>
-                        <span id="fast-entry-autosave-label" class="truncate">Tự động lưu vào lịch sử sau 5s...</span>
-                    </span>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button id="fast-entry-autosave-cancel" type="button" class="typo-label text-zinc-500 dark:text-zinc-400 underline">Hủy</button>
-                        <button id="fast-entry-autosave-now" type="button" class="typo-label font-semibold text-zinc-950 dark:text-zinc-50 underline">Lưu ngay</button>
-                    </div>
-                </div>
-
-                <!-- Xem trước kết quả phân tích mở xuống ngay dưới Input trên Header -->
-                <div id="fast-entry-preview" class="hidden shadcn-card p-3 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div id="fast-entry-badges" class="flex flex-wrap items-center gap-1.5 min-w-0"></div>
-                        <span id="fast-entry-amount" class="typo-kpi-sm shrink-0 tabular-nums">0 ₫</span>
-                    </div>
-                    <div id="fast-entry-budget-hint" class="hidden rounded-xl px-2.5 py-1.5 typo-badge flex items-center justify-between gap-2 tabular-nums"></div>
-                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800/80">
-                        <p id="fast-entry-note-preview" class="typo-caption text-zinc-500 dark:text-zinc-400 truncate"></p>
-                        <button id="fast-entry-edit-full" type="button" class="btn-outline typo-label px-2.5 py-1 rounded-full shrink-0">
-                            Chỉnh chi tiết
-                        </button>
-                    </div>
-                </div>
-            </form>
         </header>
 
         <!-- Nội dung cuộn độc lập (Padding 16px) -->
@@ -979,22 +899,6 @@
                         </div>
                         <button id="theme-toggle-btn" type="button" role="switch" aria-checked="false" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-zinc-200 dark:bg-zinc-700 transition-colors duration-200">
                             <span id="theme-toggle-knob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition duration-200 translate-x-0"></span>
-                        </button>
-                    </div>
-
-                    <!-- Shadcn Switch Tự động lưu sau khi nói xong -->
-                    <div class="flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-9 h-9 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-200 shrink-0">
-                                <i class="ph ph-microphone text-lg"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="typo-body text-zinc-950 dark:text-zinc-50 truncate">Tự động lưu giọng nói (5s)</p>
-                                <p id="voice-autosave-desc" class="typo-desc text-zinc-500 dark:text-zinc-400 truncate">Tự lưu vào lịch sử sau 5 giây dừng nói</p>
-                            </div>
-                        </div>
-                        <button id="voice-autosave-toggle" type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-zinc-200 dark:bg-zinc-700 transition-colors duration-200">
-                            <span id="voice-autosave-knob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition duration-200 translate-x-0"></span>
                         </button>
                     </div>
 
@@ -1365,9 +1269,14 @@
                     </div>
                 </div>
 
-                <button id="qa-submit-btn" type="submit" class="btn-default typo-btn w-full py-3 rounded-full">
-                    Lưu chi tiêu
-                </button>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="qa-submit-continue-btn" type="button" class="btn-outline typo-btn w-full py-3 rounded-full">
+                        Lưu & thêm tiếp
+                    </button>
+                    <button id="qa-submit-btn" type="submit" class="btn-default typo-btn w-full py-3 rounded-full">
+                        Lưu chi tiêu
+                    </button>
+                </div>
             </form>
         </div>
 
@@ -1733,7 +1642,6 @@
 
             const STORAGE_KEY = 'shadcn_iphone_finance_empty_v4';
             const THEME_KEY = 'pf_shadcn_theme_v1';
-            const VOICE_AUTOSAVE_KEY = 'pf_shadcn_voice_autosave_v1';
 
             const INITIAL_WALLETS = [
                 { id: 'cash', name: 'Ví tiền mặt', icon: 'ph-money' },
@@ -1755,6 +1663,9 @@
             const INCOME_CATEGORIES = [
                 { id: 'salary', name: 'Lương', icon: 'ph-briefcase' },
                 { id: 'bonus', name: 'Thưởng', icon: 'ph-gift' },
+                { id: 'business', name: 'Kinh doanh', icon: 'ph-storefront' },
+                { id: 'freelance', name: 'Freelance', icon: 'ph-laptop' },
+                { id: 'investment', name: 'Đầu tư', icon: 'ph-trend-up' },
                 { id: 'other_inc', name: 'Khác', icon: 'ph-dots-three-circle' }
             ];
 
@@ -1818,19 +1729,12 @@
                 dpAmount: 0,
                 dpSyncWallet: false,
                 dpWalletId: 'cash',
-                walletPickerTarget: 'qa',
-                isListening: false,
-                voiceAutoSave: true
+                walletPickerTarget: 'qa'
             };
 
             let pendingConfirmAction = null;
             let activeToastTimer = null;
             let activeToastRemoveTimer = null;
-            let speechRecognition = null;
-            let voiceSilenceTimer = null;
-            let autoSaveCountdownTimer = null;
-            let autoSaveSecondsLeft = 0;
-            let voiceCommittedDuringSession = false;
 
             // ==================== TIỆN ÍCH CHUNG ====================
             function bindEvent(id, event, handler) {
@@ -1844,34 +1748,6 @@
                 const m = String(d.getMonth() + 1).padStart(2, '0');
                 const day = String(d.getDate()).padStart(2, '0');
                 return `${y}-${m}-${day}`;
-            }
-
-            function getOffsetDateISO(offsetDays) {
-                const d = new Date();
-                d.setDate(d.getDate() + offsetDays);
-                const y = d.getFullYear();
-                const m = String(d.getMonth() + 1).padStart(2, '0');
-                const day = String(d.getDate()).padStart(2, '0');
-                return `${y}-${m}-${day}`;
-            }
-
-            function formatISODateVN(isoStr) {
-                if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || '';
-                const parts = isoStr.split('-');
-                return `${parts[2]}/${parts[1]}/${parts[0]}`;
-            }
-
-            function buildValidISODate(day, month, year) {
-                const d = parseInt(day, 10);
-                const m = parseInt(month, 10);
-                const y = parseInt(year, 10);
-                if (!d || !m || !y || m < 1 || m > 12 || d < 1 || d > 31) return null;
-                const fullYear = y < 100 ? 2000 + y : y;
-                const testDate = new Date(fullYear, m - 1, d);
-                if (testDate.getFullYear() !== fullYear || testDate.getMonth() !== m - 1 || testDate.getDate() !== d) {
-                    return null;
-                }
-                return `${fullYear}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
             }
 
             function formatVND(num) {
@@ -3082,7 +2958,7 @@
                 }
             }
 
-            // ==================== LƯU GIAO DỊCH CHUNG (FORM & NHẬP SIÊU TỐC) ====================
+            // ==================== LƯU GIAO DỊCH CHUNG ====================
             function commitTransaction(txData) {
                 const type = txData.type === 'income' ? 'income' : 'expense';
                 const amount = Number(txData.amount) || 0;
@@ -3123,693 +2999,14 @@
                 return true;
             }
 
-            function parseVietnameseNumberWords(phrase) {
-                const digitMap = {
-                    khong: 0, linh: 0, le: 0,
-                    mot: 1, mốt: 1,
-                    hai: 2,
-                    ba: 3,
-                    bon: 4, tu: 4,
-                    nam: 5, lam: 5,
-                    sau: 6,
-                    bay: 7,
-                    tam: 8,
-                    chin: 9
-                };
-                const tokens = normalizeText(phrase).split(/\s+/).filter(Boolean);
-                if (!tokens.length) return null;
-
-                let total = 0;
-                let current = 0;
-                let hasValid = false;
-
-                for (let i = 0; i < tokens.length; i++) {
-                    const t = tokens[i];
-                    if (/^\d+$/.test(t)) {
-                        current = current * 10 + parseInt(t, 10);
-                        hasValid = true;
-                    } else if (t === 'tram') {
-                        total += (current || 1) * 100;
-                        current = 0;
-                        hasValid = true;
-                    } else if (t === 'muoi' || t === 'chuc') {
-                        total += (current || 1) * 10;
-                        current = 0;
-                        hasValid = true;
-                    } else if (t in digitMap) {
-                        const val = digitMap[t];
-                        // Trường hợp nói tắt: "bốn lăm" = 45, "hai lăm" = 25
-                        if (current > 0 && current < 10 && t === 'lam') {
-                            total += current * 10 + 5;
-                            current = 0;
-                        } else if (current > 0 && current < 10 && total === 0 && i === tokens.length - 1) {
-                            total += current * 10 + val;
-                            current = 0;
-                        } else {
-                            current = val;
-                        }
-                        hasValid = true;
-                    } else {
-                        return null;
-                    }
-                }
-                if (!hasValid) return null;
-                return total + current;
-            }
-
-            function normalizeVietnameseSpokenMoney(rawText) {
-                let text = String(rawText || '');
-
-                // 1. Xử lý các cụm có "rưỡi" đi kèm chữ số (vd: "2 triệu rưỡi", "3 trăm rưỡi")
-                text = text.replace(/(\d+)\s*(triệu|trieu|tr|củ|cu)\s*(rưỡi|ruoi)\b/gi, (_, n) => `${n}.5tr`);
-                text = text.replace(/(\d+)\s*(trăm|tram)\s*(rưỡi|ruoi)\b/gi, (_, n) => `${parseInt(n, 10) * 100 + 50}k`);
-                text = text.replace(/(\d+)\s*(nghìn|nghin|ngàn|ngan|k)\s*(rưỡi|ruoi)\b/gi, (_, n) => `${n}.5k`);
-
-                // 2. Xử lý cụm nói tắt không có số đứng trước: "trăm rưỡi", "triệu rưỡi", "củ rưỡi"
-                text = text.replace(/(^|\s)(trăm|tram)\s*(rưỡi|ruoi)\b/gi, '$1150k');
-                text = text.replace(/(^|\s)(triệu|trieu|củ|cu)\s*(rưỡi|ruoi)\b/gi, '$11.5tr');
-
-                // 3. Chuyển cụm số bằng chữ tiếng Việt đứng trước đơn vị tiền tệ (vd: "bốn mươi lăm nghìn", "hai triệu rưỡi", "năm chục")
-                const numWord = '(?:không|khong|linh|lẻ|le|một|mot|mốt|hai|ba|bốn|bon|tư|tu|năm|nam|lăm|lam|sáu|sau|bảy|bay|tám|tam|chín|chin|mười|muoi|mươi|trăm|tram)';
-                const spokenUnitRegex = new RegExp(
-                    `(^|\\s)((?:${numWord}\\s+){1,5})(triệu|trieu|tr|củ|cu|nghìn|nghin|ngàn|ngan|k|chục|chuc|xị|xi|lít|lit)(?:\\s+(rưỡi|ruoi))?(?=\\s|$|[.,!?])`,
-                    'gi'
-                );
-
-                text = text.replace(spokenUnitRegex, (full, prefix, wordsPart, unitRaw, halfRaw) => {
-                    const num = parseVietnameseNumberWords(wordsPart);
-                    if (num === null || num <= 0) return full;
-                    const unit = normalizeText(unitRaw);
-                    const hasHalf = Boolean(halfRaw);
-
-                    if (unit === 'chuc') {
-                        return `${prefix}${num * 10 + (hasHalf ? 5 : 0)}k`;
-                    }
-                    if (unit === 'trieu' || unit === 'tr' || unit === 'cu') {
-                        return `${prefix}${hasHalf ? `${num}.5` : num}tr`;
-                    }
-                    if (unit === 'nghin' || unit === 'ngan' || unit === 'k') {
-                        return `${prefix}${hasHalf ? `${num}.5` : num}k`;
-                    }
-                    if (unit === 'xi' || unit === 'lit') {
-                        return `${prefix}${hasHalf ? `${num}.5` : num} xị`;
-                    }
-                    return full;
-                });
-
-                // 4. Xử lý "hai trăm rưỡi" (không nói chữ nghìn phía sau)
-                const spokenTramHalfRegex = new RegExp(
-                    `(^|\\s)((?:${numWord}\\s+){1,2})(trăm|tram)\\s+(rưỡi|ruoi)(?=\\s|$|[.,!?])`,
-                    'gi'
-                );
-                text = text.replace(spokenTramHalfRegex, (full, prefix, wordsPart) => {
-                    const num = parseVietnameseNumberWords(wordsPart);
-                    if (num === null || num <= 0 || num > 9) return full;
-                    return `${prefix}${num * 100 + 50}k`;
-                });
-
-                return text;
-            }
-
-            function parseQuickEntryText(rawInput) {
-                const raw = String(rawInput || '').trim();
-                if (!raw) return null;
-
-                let working = raw;
-
-                // 1. Bóc tách NGÀY trước (DD/MM/YYYY, DD-MM-YYYY, DD/MM, ngày D tháng M năm YYYY, hôm qua/kia)
-                // để không bị nhận nhầm năm (2027) hay ngày thành số tiền
-                let date = getTodayISO();
-                let dateLabel = '';
-                const nowYear = new Date().getFullYear();
-
-                const fullDateRegex = /(?:^|\s)(?:ngày\s+)?(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{2,4})(?=\s|$|,)/i;
-                const shortDateRegex = /(?:^|\s)(?:ngày\s+)?(\d{1,2})\s*[\/-]\s*(\d{1,2})(?=\s|$|,)/i;
-                const spokenDateRegex = /(?:^|\s)(?:ngày|ngay|mùng|mung)\s+(\d{1,2})\s+(?:tháng|thang)\s+(\d{1,2})(?:\s+(?:năm|nam)\s+(\d{2,4}))?(?=\s|$|,)/i;
-
-                let dateMatch = working.match(fullDateRegex);
-                if (dateMatch) {
-                    const iso = buildValidISODate(dateMatch[1], dateMatch[2], dateMatch[3]);
-                    if (iso) {
-                        date = iso;
-                        dateLabel = formatISODateVN(iso);
-                        working = working.replace(dateMatch[0], ' ');
-                    }
-                } else if ((dateMatch = working.match(spokenDateRegex))) {
-                    const iso = buildValidISODate(dateMatch[1], dateMatch[2], dateMatch[3] || nowYear);
-                    if (iso) {
-                        date = iso;
-                        dateLabel = formatISODateVN(iso);
-                        working = working.replace(dateMatch[0], ' ');
-                    }
-                } else if ((dateMatch = working.match(shortDateRegex))) {
-                    const iso = buildValidISODate(dateMatch[1], dateMatch[2], nowYear);
-                    if (iso) {
-                        date = iso;
-                        dateLabel = formatISODateVN(iso);
-                        working = working.replace(dateMatch[0], ' ');
-                    }
-                }
-
-                const normBeforeRelative = normalizeText(working);
-                if (!dateLabel) {
-                    if (/\b(hom qua|hq)\b/.test(normBeforeRelative)) {
-                        date = getOffsetDateISO(-1);
-                        dateLabel = 'Hôm qua';
-                        working = working.replace(/\b(hôm qua|hom qua|hq)\b/gi, ' ');
-                    } else if (/\bhom kia\b/.test(normBeforeRelative)) {
-                        date = getOffsetDateISO(-2);
-                        dateLabel = 'Hôm kia';
-                        working = working.replace(/\b(hôm kia|hom kia)\b/gi, ' ');
-                    } else if (/\bhom nay\b/.test(normBeforeRelative)) {
-                        working = working.replace(/\b(hôm nay|hom nay)\b/gi, ' ');
-                    }
-                }
-
-                // 2. Bóc tách LOẠI bản ghi (Chi tiêu / Thu nhập / Nợ - Đi vay / Cho vay / Tiết kiệm)
-                let kind = null; // 'expense' | 'income' | 'borrow' | 'lend' | 'saving'
-                const kindPatterns = [
-                    { kind: 'saving', regex: /(?:^|\s)(?:gửi\s+tiết\s+kiệm|gui\s+tiet\s+kiem|tiết\s+kiệm|tiet\s+kiem|tích\s+lũy|tich\s+luy|bỏ\s+ống|bo\s+ong)(?=\s|$|[:,-])/i },
-                    { kind: 'lend', regex: /(?:^|\s)(?:cho\s+vay|cho\s+mượn|cho\s+muon)(?=\s|$|[:,-])/i },
-                    { kind: 'borrow', regex: /(?:^|\s)(?:đi\s+vay|di\s+vay|vay\s+nợ|vay\s+no|mượn\s+nợ|muon\s+no|nợ|no|vay)(?=\s|$|[:,-])/i },
-                    { kind: 'income', regex: /(?:^|\s)(?:thu\s+nhập|thu\s+nhap)(?=\s|$|[:,-])/i },
-                    { kind: 'expense', regex: /(?:^|\s)(?:chi\s+tiêu|chi\s+tieu)(?=\s|$|[:,-])/i }
-                ];
-                for (const kp of kindPatterns) {
-                    const km = working.match(kp.regex);
-                    if (km) {
-                        kind = kp.kind;
-                        working = working.replace(km[0], ' ');
-                        break;
-                    }
-                }
-
-                // 3. Chuẩn hóa số tiền đọc bằng lời và bóc tách SỐ TIỀN
-                working = normalizeVietnameseSpokenMoney(working);
-                let amount = 0;
-                let explicitSign = null;
-
-                const milPlusKRegex = /([+-]?)\s*(\d+)\s*(tr|triệu|trieu|củ|cu)\s*(\d{1,3})\s*(k|nghìn|nghin|ngàn|ngan)\b/i;
-                const compactMilRegex = /([+-]?)\s*(\d+)\s*(tr|triệu|trieu|củ|cu)\s*(\d{1,2})\b/i;
-                const unitRegex = /([+-]?)\s*(\d+(?:[.,]\d+)?)\s*(tr|triệu|trieu|củ|cu|k|nghìn|nghin|ngàn|ngan|ng|xị|xi|lít|lit)\b/i;
-                const vndRegex = /([+-]?)\s*(\d{1,3}(?:[.,]\d{3})+|\d+)\s*(đ|d|vnd|vnđ)\b/i;
-                const plainNumRegex = /([+-]?)(?:^|\s)(\d{1,3}(?:[.,]\d{3})+|\d{3,})(?=\s|$)/;
-
-                let match = working.match(milPlusKRegex);
-                if (match) {
-                    if (match[1] === '+') explicitSign = 'income';
-                    else if (match[1] === '-') explicitSign = 'expense';
-                    const whole = parseInt(match[2], 10) || 0;
-                    const kPart = parseInt(match[4], 10) || 0;
-                    amount = whole * 1000000 + kPart * 1000;
-                    working = working.replace(match[0], ' ');
-                } else if ((match = working.match(compactMilRegex))) {
-                    if (match[1] === '+') explicitSign = 'income';
-                    else if (match[1] === '-') explicitSign = 'expense';
-                    const whole = parseInt(match[2], 10) || 0;
-                    const fracStr = match[4];
-                    const fracVal = parseInt(fracStr, 10) / Math.pow(10, fracStr.length);
-                    amount = Math.round((whole + fracVal) * 1000000);
-                    working = working.replace(match[0], ' ');
-                } else if ((match = working.match(unitRegex))) {
-                    if (match[1] === '+') explicitSign = 'income';
-                    else if (match[1] === '-') explicitSign = 'expense';
-                    const num = parseFloat(match[2].replace(',', '.')) || 0;
-                    const unit = normalizeText(match[3]);
-                    let mult = 1000;
-                    if (unit === 'tr' || unit === 'trieu' || unit === 'cu') mult = 1000000;
-                    else if (unit === 'xi' || unit === 'lit') mult = 100000;
-                    amount = Math.round(num * mult);
-                    working = working.replace(match[0], ' ');
-                } else if ((match = working.match(vndRegex))) {
-                    if (match[1] === '+') explicitSign = 'income';
-                    else if (match[1] === '-') explicitSign = 'expense';
-                    amount = parseInt(match[2].replace(/[.,]/g, ''), 10) || 0;
-                    working = working.replace(match[0], ' ');
-                } else if ((match = working.match(plainNumRegex))) {
-                    if (match[1] === '+') explicitSign = 'income';
-                    else if (match[1] === '-') explicitSign = 'expense';
-                    amount = parseInt(match[2].replace(/[.,]/g, ''), 10) || 0;
-                    working = working.replace(match[0], ' ');
-                }
-
-                const normFull = normalizeText(raw);
-                if (!kind) {
-                    if (explicitSign) {
-                        kind = explicitSign;
-                    } else {
-                        const incomeKeywords = ['luong', 'thuong', 'thu nhap', 'nhan tien', 'tien ve', 'ban hang', 'hoan tien', 'lai suat', 'co tuc', 'li xi', 'bonus', 'salary', 'hoa hong', 'duoc cho'];
-                        kind = incomeKeywords.some(kw => normFull.includes(kw)) ? 'income' : 'expense';
-                    }
-                }
-
-                const type = (kind === 'income' || kind === 'borrow') ? 'income' : 'expense';
-
-                let walletId = 'cash';
-                const walletMatchers = [
-                    { id: 'credit', keywords: ['the tin dung', 'tin dung', 'credit', 'visa', 'mastercard', 'apple pay', 'quet the', 'the'] },
-                    { id: 'ewallet', keywords: ['momo', 'zalopay', 'vnpay', 'shopeepay', 'vi dien tu'] },
-                    { id: 'bank', keywords: ['chuyen khoan', 'ngan hang', 'bank', 'vcb', 'vietcombank', 'mbbank', 'mb', 'techcombank', 'tcb', 'vpbank', 'acb', 'bidv', 'vib', 'vietqr', 'qr', 'ck', 'atm'] },
-                    { id: 'cash', keywords: ['tien mat', 'vi mat', 'tm'] }
-                ];
-                for (const wm of walletMatchers) {
-                    const hit = wm.keywords.find(kw => new RegExp(`(^|\\s)${kw}(\\s|$)`).test(normFull));
-                    if (hit) {
-                        walletId = wm.id;
-                        break;
-                    }
-                }
-
-                let categoryId = type === 'income' ? 'other_inc' : 'other_exp';
-                if (kind === 'income') {
-                    if (['luong', 'salary', 'tien cong'].some(k => normFull.includes(k))) categoryId = 'salary';
-                    else if (['thuong', 'bonus', 'li xi', 'hoa hong', 'qua'].some(k => normFull.includes(k))) categoryId = 'bonus';
-                } else if (kind === 'expense') {
-                    const catMatchers = [
-                        { id: 'food', keys: ['cafe', 'ca phe', 'tra sua', 'an ', ' an', 'com', 'pho', 'bun', 'banh', 'nuoc', 'nhau', 'bia', 'do an', 'an sang', 'an trua', 'an toi', 'snack', 'grabfood', 'shopeefood', 'highlands', 'phuc long', 'starbucks', 'mi ', 'lau', 'nuong', 'che'] },
-                        { id: 'transport', keys: ['xang', 'grab', 'xanh sm', 'taxi', 'gui xe', 'sua xe', 've xe', 'may bay', 'tau', 'cao toc', 'be ', 'rua xe', 'thay nhot'] },
-                        { id: 'shopping', keys: ['shopee', 'lazada', 'tiki', 'tiktok', 'quan ao', 'giay', 'my pham', 'sieu thi', 'bach hoa', 'winmart', 'tap hoa', 'mua sam', 'ao ', 'quan '] },
-                        { id: 'bills', keys: ['tien dien', 'tien nuoc', 'dien', 'wifi', 'internet', 'mang', '4g', '5g', 'tien nha', 'thue nha', 'tien tro', 'netflix', 'icloud', 'spotify', 'youtube', 'hoa don', 'hoc phi'] },
-                        { id: 'entertainment', keys: ['phim', 'cgv', 'lotte', 'game', 'du lich', 'karaoke', 'bida', 'net', 'sach', 'concert', 'ca nhac', 'vui choi'] },
-                        { id: 'health', keys: ['thuoc', 'kham', 'benh vien', 'bac si', 'gym', 'yoga', 'nha khoa', 'vitamin', 'bao hiem', 'suc khoe', 'y te'] }
-                    ];
-                    const paddedNorm = ` ${normFull} `;
-                    for (const cm of catMatchers) {
-                        if (cm.keys.some(k => paddedNorm.includes(k))) {
-                            categoryId = cm.id;
-                            break;
-                        }
-                    }
-                }
-
-                const note = working.replace(/\s+/g, ' ').replace(/^[-+,:\s]+|[-+,:\s]+$/g, '').trim();
-                return { kind, type, amount, categoryId, walletId, date, dateLabel, note };
-            }
-
-            function commitParsedQuickEntry(parsed) {
-                if (!parsed || !parsed.amount || parsed.amount <= 0) return false;
-
-                if (parsed.kind === 'saving') {
-                    const noteNorm = normalizeText(parsed.note || '');
-                    let goal = state.savings.find(g => noteNorm && normalizeText(g.title).includes(noteNorm))
-                        || state.savings.find(g => (g.currentAmount || 0) < g.targetAmount)
-                        || state.savings[0];
-
-                    if (!goal) {
-                        goal = {
-                            id: 'sg_' + Date.now(),
-                            title: parsed.note || 'Tiết kiệm nhanh',
-                            icon: 'ph-piggy-bank',
-                            targetAmount: Math.max(parsed.amount, 1000000),
-                            currentAmount: 0,
-                            note: 'Tạo tự động từ nhập nhanh'
-                        };
-                        state.savings.unshift(goal);
-                    }
-
-                    goal.currentAmount = (Number(goal.currentAmount) || 0) + parsed.amount;
-                    state.savingLogs.unshift({
-                        id: 'sl_' + Date.now(),
-                        goalId: goal.id,
-                        amount: parsed.amount,
-                        date: parsed.date || getTodayISO()
-                    });
-
-                    // Đồng bộ vào Lịch sử giao dịch
-                    state.transactions.unshift({
-                        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-                        createdAt: Date.now(),
-                        type: 'expense',
-                        amount: parsed.amount,
-                        categoryId: 'other_exp',
-                        walletId: parsed.walletId || 'cash',
-                        date: parsed.date || getTodayISO(),
-                        note: `Tiết kiệm: ${parsed.note || goal.title}`
-                    });
-
-                    if (saveState()) {
-                        showToast('success', 'Đã lưu Tiết kiệm vào lịch sử', `+${formatVND(parsed.amount)} · ${parsed.note || goal.title}`);
-                        addNotification('success', `Tiết kiệm: ${goal.title}`, `+${formatVND(parsed.amount)} (${formatISODateVN(parsed.date || getTodayISO())})`, 'savings');
-                    }
-                    return true;
-                }
-
-                if (parsed.kind === 'borrow' || parsed.kind === 'lend') {
-                    const isBorrow = parsed.kind === 'borrow';
-                    const personName = parsed.note || (isBorrow ? 'Khoản nợ nhanh' : 'Khoản cho vay nhanh');
-
-                    state.debts.unshift({
-                        id: 'debt_' + Date.now(),
-                        type: isBorrow ? 'borrow' : 'lend',
-                        person: personName,
-                        amount: parsed.amount,
-                        paidAmount: 0,
-                        date: parsed.date || getTodayISO(),
-                        dueDate: '',
-                        note: parsed.note ? `Ghi nhanh: ${parsed.note}` : ''
-                    });
-
-                    // Đồng bộ vào Lịch sử giao dịch
-                    state.transactions.unshift({
-                        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-                        createdAt: Date.now(),
-                        type: isBorrow ? 'income' : 'expense',
-                        amount: parsed.amount,
-                        categoryId: isBorrow ? 'other_inc' : 'other_exp',
-                        walletId: parsed.walletId || 'cash',
-                        date: parsed.date || getTodayISO(),
-                        note: `${isBorrow ? 'Nợ (Đi vay)' : 'Cho vay'}: ${personName}`
-                    });
-
-                    if (saveState()) {
-                        const label = isBorrow ? 'Đã lưu khoản Nợ vào lịch sử' : 'Đã lưu Cho vay vào lịch sử';
-                        showToast('success', label, `${personName}: ${formatVND(parsed.amount)}`);
-                        addNotification('info', `${isBorrow ? 'Nợ mới' : 'Cho vay mới'}: ${personName}`, `${formatVND(parsed.amount)} (${formatISODateVN(parsed.date || getTodayISO())})`, 'debt');
-                    }
-                    return true;
-                }
-
-                return commitTransaction(parsed);
-            }
-
-            function renderFastEntryPreview() {
-                const inputEl = document.getElementById('fast-entry-input');
-                const clearBtn = document.getElementById('fast-entry-clear');
-                const previewEl = document.getElementById('fast-entry-preview');
-                const badgesEl = document.getElementById('fast-entry-badges');
-                const amountEl = document.getElementById('fast-entry-amount');
-                const hintEl = document.getElementById('fast-entry-budget-hint');
-                const noteEl = document.getElementById('fast-entry-note-preview');
-
-                if (!inputEl || !previewEl) return;
-                const val = inputEl.value.trim();
-                if (clearBtn) clearBtn.classList.toggle('hidden', !val);
-
-                if (!val) {
-                    previewEl.classList.add('hidden');
-                    return;
-                }
-
-                const parsed = parseQuickEntryText(val);
-                if (!parsed) {
-                    previewEl.classList.add('hidden');
-                    return;
-                }
-
-                previewEl.classList.remove('hidden');
-                const cat = getCategoryById(parsed.type, parsed.categoryId);
-                const wallet = getWalletById(parsed.walletId);
-                const isInc = parsed.kind === 'income';
-                const kindMeta = {
-                    expense: { label: 'Chi tiêu', badgeClass: 'badge-destructive' },
-                    income: { label: 'Thu nhập', badgeClass: 'badge-success' },
-                    borrow: { label: 'Nợ (Đi vay)', badgeClass: 'badge-warning' },
-                    lend: { label: 'Cho vay', badgeClass: 'badge-success' },
-                    saving: { label: 'Tiết kiệm', badgeClass: 'badge-success' }
-                }[parsed.kind] || { label: 'Chi tiêu', badgeClass: 'badge-destructive' };
-
-                const secondChip = parsed.kind === 'saving'
-                    ? `<span class="badge-secondary typo-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full"><i class="ph ph-piggy-bank text-xs"></i><span>Tích lũy</span></span>`
-                    : (parsed.kind === 'borrow' || parsed.kind === 'lend')
-                        ? `<span class="badge-secondary typo-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full"><i class="ph ph-handshake text-xs"></i><span>Quản lý Nợ</span></span>`
-                        : `<span class="badge-secondary typo-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full"><i class="ph ${cat.icon} text-xs"></i><span>${escapeHTML(cat.name)}</span></span>`;
-
-                badgesEl.innerHTML = `
-                    <span class="${kindMeta.badgeClass} typo-badge inline-flex items-center px-2 py-0.5 rounded-full">
-                        ${kindMeta.label}
-                    </span>
-                    ${secondChip}
-                    <span class="badge-outline typo-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full">
-                        <i class="ph ${wallet.icon} text-xs"></i>
-                        <span>${escapeHTML(wallet.name)}</span>
-                    </span>
-                    <span class="badge-outline typo-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full tabular-nums">
-                        <i class="ph ph-calendar-blank text-xs"></i>
-                        <span>${escapeHTML(parsed.dateLabel || formatISODateVN(parsed.date))}</span>
-                    </span>
-                `;
-
-                if (parsed.amount > 0) {
-                    const isPositiveFlow = parsed.kind === 'income' || parsed.kind === 'saving';
-                    amountEl.textContent = `${isPositiveFlow ? '+' : '-'}${formatVND(parsed.amount)}`;
-                    amountEl.className = `typo-kpi-sm shrink-0 tabular-nums ${isPositiveFlow ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
-                } else {
-                    amountEl.textContent = 'Chưa có số tiền';
-                    amountEl.className = 'typo-caption shrink-0 text-amber-600 dark:text-amber-400';
-                }
-
-                if (noteEl) {
-                    noteEl.textContent = parsed.note ? `Ghi chú: ${parsed.note}` : 'Nhấn Gửi hoặc Enter để lưu ngay';
-                }
-
-                if (hintEl) {
-                    if (parsed.kind === 'expense' && parsed.amount > 0) {
-                        const m = getBudgetMetrics(state.budgetPeriod);
-                        const info = (m.expRatio > 0 && m.totalExpenseLimit > 0)
-                            ? getSpendingAlertInfo(m.totalExpenseLimit, m.totalSpent + parsed.amount)
-                            : null;
-                        if (info && info.level !== 'ok') {
-                            hintEl.classList.remove('hidden');
-                            const isCrit = info.level === 'over' || info.level === '10';
-                            hintEl.className = `${isCrit ? 'badge-destructive' : 'badge-warning'} typo-badge rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 tabular-nums`;
-                            hintEl.innerHTML = `<span>${escapeHTML(info.badge)}</span><strong>${info.remain < 0 ? formatVND(Math.abs(info.remain)) : formatVND(info.remain)}</strong>`;
-                        } else {
-                            hintEl.classList.add('hidden');
-                        }
-                    } else {
-                        hintEl.classList.add('hidden');
-                    }
-                }
-            }
-            // ==================== NHẬP LIỆU BẰNG GIỌNG NÓI (WEB SPEECH API - VI-VN + TỰ LƯU 5S) ====================
-            function clearVoiceSilenceTimer() {
-                if (voiceSilenceTimer) {
-                    clearTimeout(voiceSilenceTimer);
-                    voiceSilenceTimer = null;
-                }
-            }
-
-            function cancelAutoSaveCountdown() {
-                if (autoSaveCountdownTimer) {
-                    clearInterval(autoSaveCountdownTimer);
-                    autoSaveCountdownTimer = null;
-                }
-                autoSaveSecondsLeft = 0;
-                const bar = document.getElementById('fast-entry-autosave-bar');
-                if (bar) bar.classList.add('hidden');
-            }
-
-            function executeFastEntrySave() {
-                cancelAutoSaveCountdown();
-                clearVoiceSilenceTimer();
-                const inp = document.getElementById('fast-entry-input');
-                const parsed = parseQuickEntryText(inp ? inp.value : '');
-                if (!parsed || !parsed.amount || parsed.amount <= 0) {
-                    showToast('warning', 'Chưa tự lưu được', 'Chưa nghe rõ số tiền. VD: "01/01/2027 Chi tiêu 84k cà phê Giảng".');
-                    return false;
-                }
-                const ok = commitParsedQuickEntry(parsed);
-                if (ok && inp) {
-                    inp.value = '';
-                    inp.blur();
-                }
-                renderFastEntryPreview();
-                renderAll();
-                return ok;
-            }
-
-            function startAutoSaveCountdown(seconds) {
-                cancelAutoSaveCountdown();
-                const bar = document.getElementById('fast-entry-autosave-bar');
-                const label = document.getElementById('fast-entry-autosave-label');
-                autoSaveSecondsLeft = Math.max(1, parseInt(seconds, 10) || 5);
-
-                if (label) label.textContent = `Tự động lưu vào lịch sử sau ${autoSaveSecondsLeft}s...`;
-                if (bar) bar.classList.remove('hidden');
-
-                autoSaveCountdownTimer = setInterval(() => {
-                    autoSaveSecondsLeft -= 1;
-                    if (autoSaveSecondsLeft <= 0) {
-                        executeFastEntrySave();
-                    } else if (label) {
-                        label.textContent = `Tự động lưu vào lịch sử sau ${autoSaveSecondsLeft}s...`;
-                    }
-                }, 1000);
-            }
-
-            function updateVoiceUI(listening, statusText) {
-                state.isListening = listening;
-                const micBtn = document.getElementById('fast-entry-mic');
-                const micIcon = document.getElementById('fast-entry-mic-icon');
-                const statusEl = document.getElementById('fast-entry-voice-status');
-                const labelEl = document.getElementById('fast-entry-voice-label');
-
-                if (micBtn) micBtn.classList.toggle('mic-listening', listening);
-                if (micIcon) {
-                    micIcon.className = listening ? 'ph ph-stop text-sm' : 'ph ph-microphone text-base';
-                }
-                if (statusEl) statusEl.classList.toggle('hidden', !listening);
-                if (labelEl && statusText) labelEl.textContent = statusText;
-            }
-
-            function applyVoiceAutoSaveUI(isOn) {
-                state.voiceAutoSave = Boolean(isOn);
-                updateToggleUI('voice-autosave-toggle', 'voice-autosave-knob', null, state.voiceAutoSave);
-                const descEl = document.getElementById('voice-autosave-desc');
-                if (descEl) {
-                    descEl.textContent = state.voiceAutoSave
-                        ? 'Tự lưu vào lịch sử sau 5 giây dừng nói'
-                        : 'Chỉ xem trước, bấm Gửi để lưu';
-                }
-                if (!state.voiceAutoSave) {
-                    cancelAutoSaveCountdown();
-                }
-            }
-
-            function stopVoiceRecognition() {
-                clearVoiceSilenceTimer();
-                if (speechRecognition && state.isListening) {
-                    try { speechRecognition.stop(); } catch (_) {}
-                }
-                updateVoiceUI(false);
-            }
-
-            function toggleVoiceRecognition() {
-                cancelAutoSaveCountdown();
-                if (state.isListening) {
-                    stopVoiceRecognition();
-                    return;
-                }
-
-                const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-                if (!SpeechRec) {
-                    showToast('warning', 'Trình duyệt chưa hỗ trợ thu âm trực tiếp', 'Hãy chạm vào ô nhập rồi bấm phím Micro trên bàn phím iPhone để đọc.');
-                    const inp = document.getElementById('fast-entry-input');
-                    if (inp) inp.focus();
-                    return;
-                }
-
-                try {
-                    const rec = new SpeechRec();
-                    speechRecognition = rec;
-                    rec.lang = 'vi-VN';
-                    rec.continuous = true;
-                    rec.interimResults = true;
-                    rec.maxAlternatives = 1;
-
-                    let finalTranscript = '';
-                    voiceCommittedDuringSession = false;
-
-                    function armSilenceTimeout() {
-                        clearVoiceSilenceTimer();
-                        if (!state.voiceAutoSave) return;
-                        // Nếu dừng nói quá 5 giây trong lúc micro đang mở -> tự động dừng & lưu vào lịch sử
-                        voiceSilenceTimer = setTimeout(() => {
-                            const inp = document.getElementById('fast-entry-input');
-                            const textNow = inp ? inp.value.trim() : '';
-                            if (textNow) {
-                                voiceCommittedDuringSession = true;
-                                stopVoiceRecognition();
-                                executeFastEntrySave();
-                            } else {
-                                stopVoiceRecognition();
-                            }
-                        }, 5000);
-                    }
-
-                    rec.onstart = () => {
-                        updateVoiceUI(
-                            true,
-                            state.voiceAutoSave
-                                ? 'Đang nghe... dừng 5s sẽ tự lưu vào lịch sử'
-                                : 'Đang nghe... VD: "01/01/2027 Chi tiêu 84k cà phê Giảng"'
-                        );
-                    };
-
-                    rec.onresult = (event) => {
-                        let interim = '';
-                        for (let i = event.resultIndex; i < event.results.length; i++) {
-                            const txt = event.results[i][0].transcript;
-                            if (event.results[i].isFinal) {
-                                finalTranscript += txt + ' ';
-                            } else {
-                                interim += txt;
-                            }
-                        }
-                        const combined = (finalTranscript + interim).trim();
-                        const inp = document.getElementById('fast-entry-input');
-                        if (inp && combined) {
-                            inp.value = combined;
-                            renderFastEntryPreview();
-                            armSilenceTimeout();
-                        }
-                    };
-
-                    rec.onerror = (event) => {
-                        clearVoiceSilenceTimer();
-                        updateVoiceUI(false);
-                        const err = event && event.error;
-                        if (err === 'not-allowed' || err === 'service-not-allowed') {
-                            showToast('warning', 'Chưa cấp quyền Micro', 'Mở trang bằng HTTPS trên Safari iPhone hoặc dùng phím Micro trên bàn phím iPhone.');
-                        } else if (err === 'no-speech') {
-                            showToast('warning', 'Không nghe thấy giọng nói', 'Vui lòng thử lại và nói rõ hơn.');
-                        } else if (err !== 'aborted') {
-                            showToast('error', 'Lỗi nhận diện giọng nói', 'Vui lòng kiểm tra kết nối mạng và thử lại.');
-                        }
-                    };
-
-                    rec.onend = () => {
-                        clearVoiceSilenceTimer();
-                        updateVoiceUI(false);
-                        if (voiceCommittedDuringSession) return;
-
-                        const inp = document.getElementById('fast-entry-input');
-                        if (inp && inp.value.trim()) {
-                            renderFastEntryPreview();
-                            const parsed = parseQuickEntryText(inp.value);
-                            if (parsed && parsed.amount > 0) {
-                                if (state.voiceAutoSave) {
-                                    // Trên iOS Safari, mic thường tự tắt ngay khi dứt câu -> đếm ngược 5 giây rồi tự động lưu
-                                    startAutoSaveCountdown(5);
-                                } else {
-                                    showToast('success', 'Đã nhận diện giọng nói', 'Kiểm tra nhanh rồi nhấn nút Gửi để lưu.');
-                                }
-                            } else if (state.voiceAutoSave) {
-                                showToast('warning', 'Chưa tự lưu được', 'Chưa nghe rõ số tiền, bạn kiểm tra lại nội dung nhé.');
-                            }
-                        }
-                    };
-
-                    rec.start();
-                } catch (_) {
-                    clearVoiceSilenceTimer();
-                    updateVoiceUI(false);
-                    showToast('warning', 'Không thể bật Micro tại đây', 'Bạn có thể chạm vào ô nhập và bấm phím Micro của bàn phím iPhone.');
-                }
-            }
-
             // ==================== HỖ TRỢ PHÍM TẮT iOS SHORTCUTS (URL PARAMS) ====================
             function handleShortcutParams() {
                 try {
                     const params = new URLSearchParams(window.location.search || '');
-                    const quickParam = params.get('quick');
                     const addParam = params.get('add');
                     const autoSave = params.get('auto') === '1' || params.get('auto') === 'true';
 
-                    if (quickParam) {
-                        const decoded = quickParam.trim();
-                        const parsed = parseQuickEntryText(decoded);
-                        if (parsed && parsed.amount > 0 && autoSave) {
-                            commitParsedQuickEntry(parsed);
-                            renderAll();
-                        } else {
-                            const inp = document.getElementById('fast-entry-input');
-                            if (inp) {
-                                inp.value = decoded;
-                                renderFastEntryPreview();
-                            }
-                        }
-                    } else if (addParam === 'expense' || addParam === 'income') {
+                    if (addParam === 'expense' || addParam === 'income') {
                         const rawAmount = String(params.get('amount') || '').replace(/\D/g, '');
                         const amount = rawAmount ? parseInt(rawAmount, 10) : 0;
                         const walletParam = params.get('wallet') || 'cash';
@@ -3839,10 +3036,10 @@
                             updateWalletLabels();
                             updateQuickAddBudgetHint();
                         }
-                    }
 
-                    if ((quickParam || addParam) && window.history && typeof window.history.replaceState === 'function') {
-                        window.history.replaceState({}, document.title, window.location.pathname);
+                        if (window.history && typeof window.history.replaceState === 'function') {
+                            window.history.replaceState({}, document.title, window.location.pathname);
+                        }
                     }
                 } catch (_) {}
             }
@@ -3857,6 +3054,44 @@
                 updateWalletLabels();
                 document.getElementById('quick-add-backdrop').classList.remove('hidden');
                 document.getElementById('quick-add-sheet').classList.remove('hidden');
+            }
+
+            function submitQuickAdd(keepOpen) {
+                const amountInp = document.getElementById('qa-amount-input');
+                const rawDigits = amountInp ? amountInp.value.replace(/\D/g, '') : '';
+                const amountVal = rawDigits ? parseInt(rawDigits, 10) : (Number(state.qaAmount) || 0);
+                const dateVal = document.getElementById('qa-date-input').value || getTodayISO();
+                const noteVal = document.getElementById('qa-note-input').value.trim();
+
+                if (!amountVal || amountVal <= 0) {
+                    showToast('error', 'Lưu thất bại', 'Vui lòng nhập số tiền lớn hơn 0.');
+                    return false;
+                }
+
+                const ok = commitTransaction({
+                    type: state.qaType,
+                    amount: amountVal,
+                    categoryId: state.qaCategoryId,
+                    walletId: state.qaWalletId,
+                    date: dateVal,
+                    note: noteVal
+                });
+
+                if (!ok) return false;
+
+                if (keepOpen) {
+                    state.qaAmount = 0;
+                    if (amountInp) {
+                        amountInp.value = '';
+                        amountInp.focus();
+                    }
+                    document.getElementById('qa-note-input').value = '';
+                    updateQuickAddBudgetHint();
+                } else {
+                    closeQuickAdd();
+                }
+                renderAll();
+                return true;
             }
 
             function closeQuickAdd() {
@@ -4276,14 +3511,6 @@
             // ==================== KÉO XUỐNG ĐỂ LÀM MỚI / RESET MÀN HÌNH (PULL-TO-REFRESH) ====================
             function refreshScreenState() {
                 toggleFabMenu(false);
-                stopVoiceRecognition();
-                cancelAutoSaveCountdown();
-
-                const fastInp = document.getElementById('fast-entry-input');
-                if (fastInp && fastInp.value) {
-                    fastInp.value = '';
-                    renderFastEntryPreview();
-                }
 
                 // Làm mới bộ lọc tìm kiếm nếu đang mở trang Lịch sử hoặc Nợ
                 const historyView = document.getElementById('history-manager-view');
@@ -4545,8 +3772,6 @@
                 loadState();
                 checkDebtDueNotifications();
                 applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
-                const savedAutoSave = localStorage.getItem(VOICE_AUTOSAVE_KEY);
-                applyVoiceAutoSaveUI(savedAutoSave === null ? true : savedAutoSave === '1');
                 // Nút Lịch sử (Trang con) & Trung tâm Thông báo (Header bên phải)
                 bindEvent('btn-header-history', 'click', openHistoryManager);
                 bindEvent('btn-close-history-manager', 'click', closeHistoryManager);
@@ -4601,73 +3826,6 @@
                     bindEvent(`period-${p}`, 'click', () => { state.statsPeriod = p; renderStats(); });
                 });
 
-                // Nhập siêu tốc 1 dòng & Giọng nói
-                bindEvent('fast-entry-input', 'input', () => {
-                    cancelAutoSaveCountdown();
-                    renderFastEntryPreview();
-                });
-                bindEvent('fast-entry-mic', 'click', toggleVoiceRecognition);
-                bindEvent('fast-entry-voice-stop', 'click', stopVoiceRecognition);
-                bindEvent('fast-entry-autosave-cancel', 'click', () => {
-                    cancelAutoSaveCountdown();
-                    showToast('success', 'Đã hủy tự động lưu', 'Bạn có thể chỉnh sửa hoặc bấm Gửi thủ công.');
-                });
-                bindEvent('fast-entry-autosave-now', 'click', executeFastEntrySave);
-                bindEvent('fast-entry-clear', 'click', () => {
-                    stopVoiceRecognition();
-                    cancelAutoSaveCountdown();
-                    const inp = document.getElementById('fast-entry-input');
-                    if (inp) {
-                        inp.value = '';
-                        inp.focus();
-                    }
-                    renderFastEntryPreview();
-                });
-                bindEvent('fast-entry-edit-full', 'click', () => {
-                    cancelAutoSaveCountdown();
-                    const inp = document.getElementById('fast-entry-input');
-                    const parsed = parseQuickEntryText(inp ? inp.value : '');
-                    if (!parsed) return;
-                    if (parsed.kind === 'borrow' || parsed.kind === 'lend') {
-                        openDebtAddSheet(parsed.kind);
-                        state.daAmount = parsed.amount || 0;
-                        document.getElementById('debt-person-input').value = parsed.note || '';
-                        document.getElementById('debt-amount-input').value = formatInputNumber(state.daAmount);
-                        document.getElementById('debt-date-input').value = parsed.date || getTodayISO();
-                        return;
-                    }
-                    if (parsed.kind === 'saving') {
-                        if (state.savings.length) {
-                            openSavingDepositSheet(state.savings[0].id);
-                            state.sdAmount = parsed.amount || 0;
-                            document.getElementById('sd-amount-input').value = formatInputNumber(state.sdAmount);
-                            document.getElementById('sd-note-input').value = parsed.note || '';
-                            updateSavingDepositPreview();
-                        } else {
-                            openSavingGoalSheet(null);
-                            document.getElementById('sg-title-input').value = parsed.note || '';
-                            state.sgCurrentAmount = parsed.amount || 0;
-                            document.getElementById('sg-current-input').value = formatInputNumber(state.sgCurrentAmount);
-                            updateSavingGoalPreview();
-                        }
-                        return;
-                    }
-                    openQuickAdd(parsed.type);
-                    state.qaAmount = parsed.amount || 0;
-                    state.qaCategoryId = parsed.categoryId;
-                    state.qaWalletId = parsed.walletId;
-                    document.getElementById('qa-amount-input').value = formatInputNumber(state.qaAmount);
-                    document.getElementById('qa-date-input').value = parsed.date || getTodayISO();
-                    document.getElementById('qa-note-input').value = parsed.note || '';
-                    renderQuickAddCategories();
-                    updateWalletLabels();
-                    updateQuickAddBudgetHint();
-                });
-                bindEvent('fast-entry-form', 'submit', (e) => {
-                    e.preventDefault();
-                    executeFastEntrySave();
-                });
-
                 bindEvent('cat-tab-expense', 'click', () => { state.statsCatTab = 'expense'; renderStats(); });
                 bindEvent('cat-tab-income', 'click', () => { state.statsCatTab = 'income'; renderStats(); });
                 bindEvent('stats-jump-savings', 'click', () => switchTab('savings'));
@@ -4719,28 +3877,12 @@
                     e.target.value = formatInputNumber(state.qaAmount);
                     updateQuickAddBudgetHint();
                 });
+                bindEvent('qa-submit-continue-btn', 'click', () => {
+                    submitQuickAdd(true);
+                });
                 bindEvent('quick-add-form', 'submit', (e) => {
                     e.preventDefault();
-                    const dateVal = document.getElementById('qa-date-input').value;
-                    const noteVal = document.getElementById('qa-note-input').value.trim();
-                    if (!state.qaAmount || state.qaAmount <= 0) {
-                        showToast('error', 'Lưu thất bại', 'Vui lòng nhập số tiền lớn hơn 0.');
-                        return;
-                    }
-                    if (!dateVal) {
-                        showToast('error', 'Lưu thất bại', 'Vui lòng chọn ngày giao dịch.');
-                        return;
-                    }
-                    commitTransaction({
-                        type: state.qaType,
-                        amount: state.qaAmount,
-                        categoryId: state.qaCategoryId,
-                        walletId: state.qaWalletId,
-                        date: dateVal,
-                        note: noteVal
-                    });
-                    closeQuickAdd();
-                    renderAll();
+                    submitQuickAdd(false);
                 });
 
                 // Popup 2: Thêm / Sửa Danh mục Tiết kiệm
@@ -5011,17 +4153,6 @@
                     applyTheme(nextDark);
                     try { localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light'); } catch (_) {}
                     showToast('success', 'Đã đổi giao diện', nextDark ? 'Chuyển sang chế độ Tối.' : 'Chuyển sang chế độ Sáng.');
-                });
-
-                bindEvent('voice-autosave-toggle', 'click', () => {
-                    const nextVal = !state.voiceAutoSave;
-                    applyVoiceAutoSaveUI(nextVal);
-                    try { localStorage.setItem(VOICE_AUTOSAVE_KEY, nextVal ? '1' : '0'); } catch (_) {}
-                    showToast(
-                        'success',
-                        nextVal ? 'Đã bật tự động lưu (5s)' : 'Đã tắt tự động lưu giọng nói',
-                        nextVal ? 'Sau khi dừng nói quá 5 giây, giao dịch sẽ tự lưu vào lịch sử.' : 'Ứng dụng sẽ hiện xem trước để bạn kiểm tra.'
-                    );
                 });
 
                 bindEvent('btn-reset-all', 'click', () => {
