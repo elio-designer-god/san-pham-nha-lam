@@ -9,6 +9,12 @@
     <meta name="theme-color" id="meta-theme-color" content="#ffffff" />
     <title>Quản lý tài chính cá nhân</title>
 
+    <!-- App Logo (iPhone Home Screen) & Favicon -->
+    <link rel="icon" type="image/jpeg" href="./app%20logo.jpg" />
+    <link rel="shortcut icon" type="image/jpeg" href="./app%20logo.jpg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./app%20logo.jpg" />
+    <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./app%20logo.jpg" />
+
     <!-- Font Inter (Shadcn UI Default) + Roboto Mono (Số liệu tài chính) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -266,6 +272,48 @@
         }
         .main-scroll-pad {
             padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+        }
+
+        /* Vùng nền mờ chuyển tiếp (Progressive Blur) phía sau Menu bar */
+        .bottom-nav-blur {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: calc(6.75rem + env(safe-area-inset-bottom));
+            z-index: 25;
+            pointer-events: none;
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            background: linear-gradient(
+                to bottom,
+                rgba(244, 244, 246, 0) 0%,
+                rgba(244, 244, 246, 0.45) 42%,
+                rgba(244, 244, 246, 0.82) 100%
+            );
+            -webkit-mask-image: linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(0, 0, 0, 0.45) 28%,
+                rgba(0, 0, 0, 0.92) 58%,
+                #000000 100%
+            );
+            mask-image: linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(0, 0, 0, 0.45) 28%,
+                rgba(0, 0, 0, 0.92) 58%,
+                #000000 100%
+            );
+        }
+
+        .dark .bottom-nav-blur {
+            background: linear-gradient(
+                to bottom,
+                rgba(9, 9, 11, 0) 0%,
+                rgba(9, 9, 11, 0.48) 42%,
+                rgba(9, 9, 11, 0.84) 100%
+            );
         }
 
         /* Hiệu ứng mượt (< 250ms theo Doherty Threshold) */
@@ -1190,6 +1238,9 @@
                 </div>
             </div>
         </div>
+
+        <!-- Vùng Background Blur chuyển tiếp ngay phía sau Menu bar -->
+        <div class="bottom-nav-blur" aria-hidden="true"></div>
 
         <!-- Backdrop mờ khi mở Menu (+) 4 hành động -->
         <div id="fab-backdrop" class="hidden absolute inset-0 bg-zinc-950/35 backdrop-blur-[2px] z-30 transition-opacity"></div>
