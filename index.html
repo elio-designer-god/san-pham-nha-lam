@@ -312,6 +312,13 @@
             color: var(--destructive-foreground) !important;
             animation: micPulse 1.3s ease-in-out infinite;
         }
+        @keyframes ptrSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .ptr-spinning {
+            animation: ptrSpin 0.65s linear infinite;
+        }
 
         /* ==================== SHADCN UI TYPOGRAPHY SCALE + UX LAWS ==================== */
         .typo-heading {
@@ -1044,7 +1051,7 @@
             </div>
 
             <!-- Nội dung cuộn độc lập -->
-            <div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar px-4 pt-4 safe-bottom-sheet space-y-4">
+            <div id="budget-manager-scroll" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar px-4 pt-4 safe-bottom-sheet space-y-4">
                 <!-- Bộ lọc kỳ áp dụng Ngân sách & Hạn mức -->
                 <div class="flex items-center justify-between gap-4">
                     <div role="tablist" aria-label="Bộ lọc kỳ ngân sách" class="shadcn-tabs-list inline-flex items-center rounded-full shrink-0">
@@ -4211,6 +4218,183 @@
                 window.addEventListener('mouseup', handleEnd);
             }
 
+            // ==================== KÉO XUỐNG ĐỂ LÀM MỚI / RESET MÀN HÌNH (PULL-TO-REFRESH) ====================
+            function refreshScreenState() {
+                toggleFabMenu(false);
+                stopVoiceRecognition();
+                cancelAutoSaveCountdown();
+
+                const fastInp = document.getElementById('fast-entry-input');
+                if (fastInp && fastInp.value) {
+                    fastInp.value = '';
+                    renderFastEntryPreview();
+                }
+
+                // Làm mới bộ lọc tìm kiếm nếu đang mở trang Lịch sử hoặc Nợ
+                const historyView = document.getElementById('history-manager-view');
+                if (historyView && !historyView.classList.contains('hidden')) {
+                    state.historySearch = '';
+                    state.historyFilter = 'all';
+                    const hInp = document.getElementById('history-search-input');
+                    if (hInp) hInp.value = '';
+                } else if (state.activeTab === 'debt') {
+                    state.debtSearch = '';
+                    const dInp = document.getElementById('debt-search-input');
+                    if (dInp) dInp.value = '';
+                }
+
+                loadState();
+                checkDebtDueNotifications();
+                renderAll();
+                showToast('success', 'Đã làm mới màn hình', 'Dữ liệu và giao diện đã được cập nhật.');
+            }
+
+            function attachPullToRefresh(scrollId, onRefresh) {
+                const container = document.getElementById(scrollId);
+                if (!container) return;
+
+                // Tạo thanh chỉ báo Liquid Glass ở đầu vùng cuộn
+                const indicator = document.createElement('div');
+                indicator.className = 'ptr-indicator overflow-hidden flex items-center justify-center pointer-events-none select-none';
+                indicator.style.height = '0px';
+                indicator.style.opacity = '0';
+                indicator.innerHTML = `
+                    <div class="liquid-glass inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full">
+                        <i class="ptr-icon ph ph-arrow-down text-sm text-zinc-700 dark:text-zinc-200 transition-transform duration-150"></i>
+                        <span class="ptr-label typo-label text-zinc-700 dark:text-zinc-200">Kéo xuống để làm mới</span>
+                    </div>
+                `;
+                container.insertBefore(indicator, container.firstChild);
+
+                const iconEl = indicator.querySelector('.ptr-icon');
+                const labelEl = indicator.querySelector('.ptr-label');
+
+                const THRESHOLD = 56;
+                const MAX_PULL = 88;
+                let tracking = false;
+                let pulling = false;
+                let refreshing = false;
+                let startX = 0;
+                let startY = 0;
+                let currentPull = 0;
+
+                function isBlocked(target) {
+                    return Boolean(target && target.closest('input, textarea, select, [role="slider"]'));
+                }
+
+                function setIndicator(height, opacity, smooth) {
+                    indicator.style.transition = smooth ? 'height 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease' : 'none';
+                    indicator.style.height = `${height}px`;
+                    indicator.style.opacity = String(opacity);
+                }
+
+                function handleStart(clientX, clientY, target) {
+                    if (refreshing) return;
+                    if (container.scrollTop > 2) return;
+                    if (isBlocked(target)) return;
+
+                    tracking = true;
+                    pulling = false;
+                    startX = clientX;
+                    startY = clientY;
+                    currentPull = 0;
+                }
+
+                function handleMove(clientX, clientY, e) {
+                    if (!tracking || refreshing) return;
+                    const dx = clientX - startX;
+                    const dy = clientY - startY;
+
+                    if (!pulling) {
+                        if (dy <= 0 || container.scrollTop > 2) {
+                            tracking = false;
+                            return;
+                        }
+                        if (Math.abs(dx) > 12 && Math.abs(dx) >= Math.abs(dy)) {
+                            tracking = false;
+                            return;
+                        }
+                        if (dy > 8) {
+                            pulling = true;
+                        } else {
+                            return;
+                        }
+                    }
+
+                    if (e && e.cancelable) e.preventDefault();
+                    // Hiệu ứng lực cản đàn hồi chuẩn iOS
+                    currentPull = Math.min(MAX_PULL, Math.round(dy * 0.48));
+                    const progress = Math.min(1, currentPull / THRESHOLD);
+                    setIndicator(currentPull, progress, false);
+
+                    if (currentPull >= THRESHOLD) {
+                        if (iconEl) iconEl.style.transform = 'rotate(180deg)';
+                        if (labelEl) labelEl.textContent = 'Thả ra để làm mới';
+                    } else {
+                        if (iconEl) iconEl.style.transform = 'rotate(0deg)';
+                        if (labelEl) labelEl.textContent = 'Kéo xuống để làm mới';
+                    }
+                }
+
+                function handleEnd() {
+                    if (!tracking) return;
+                    tracking = false;
+                    if (!pulling) return;
+                    pulling = false;
+
+                    if (currentPull >= THRESHOLD) {
+                        refreshing = true;
+                        setIndicator(48, 1, true);
+                        if (iconEl) {
+                            iconEl.style.transform = '';
+                            iconEl.className = 'ptr-icon ph ph-arrows-clockwise text-sm text-zinc-700 dark:text-zinc-200 ptr-spinning';
+                        }
+                        if (labelEl) labelEl.textContent = 'Đang làm mới...';
+
+                        setTimeout(() => {
+                            if (typeof onRefresh === 'function') onRefresh();
+                            setIndicator(0, 0, true);
+                            setTimeout(() => {
+                                refreshing = false;
+                                if (iconEl) {
+                                    iconEl.className = 'ptr-icon ph ph-arrow-down text-sm text-zinc-700 dark:text-zinc-200 transition-transform duration-150';
+                                    iconEl.style.transform = 'rotate(0deg)';
+                                }
+                                if (labelEl) labelEl.textContent = 'Kéo xuống để làm mới';
+                            }, 220);
+                        }, 360);
+                    } else {
+                        setIndicator(0, 0, true);
+                    }
+                    currentPull = 0;
+                }
+
+                // Hỗ trợ cảm ứng trên Safari iPhone XS Max
+                container.addEventListener('touchstart', (e) => {
+                    if (e.touches.length !== 1) return;
+                    handleStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+                }, { passive: true });
+
+                container.addEventListener('touchmove', (e) => {
+                    if (!tracking || e.touches.length !== 1) return;
+                    handleMove(e.touches[0].clientX, e.touches[0].clientY, e);
+                }, { passive: false });
+
+                container.addEventListener('touchend', handleEnd, { passive: true });
+                container.addEventListener('touchcancel', handleEnd, { passive: true });
+
+                // Hỗ trợ kéo chuột xuống để test trực tiếp trên Preview máy tính
+                container.addEventListener('mousedown', (e) => {
+                    if (e.button !== 0) return;
+                    handleStart(e.clientX, e.clientY, e.target);
+                });
+                window.addEventListener('mousemove', (e) => {
+                    if (!tracking) return;
+                    handleMove(e.clientX, e.clientY, e);
+                });
+                window.addEventListener('mouseup', handleEnd);
+            }
+
             // ==================== WALLET PICKER & TOGGLE HELPER ====================
             function updateToggleUI(toggleId, knobId, extraBtnId, isOn) {
                 const toggle = document.getElementById(toggleId);
@@ -4314,6 +4498,9 @@
                 bindEvent('btn-close-history-manager', 'click', closeHistoryManager);
                 attachEdgeSwipeBack('history-manager-view', closeHistoryManager);
                 attachEdgeSwipeBack('budget-manager-view', closeBudgetManager);
+                attachPullToRefresh('main-content', refreshScreenState);
+                attachPullToRefresh('history-manager-scroll', refreshScreenState);
+                attachPullToRefresh('budget-manager-scroll', refreshScreenState);
                 bindEvent('btn-open-notifications', 'click', openNotificationSheet);
                 bindEvent('btn-close-notif', 'click', closeNotificationSheet);
                 bindEvent('notif-backdrop', 'click', closeNotificationSheet);
